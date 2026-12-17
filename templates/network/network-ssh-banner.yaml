@@ -1,0 +1,33 @@
+id: network-ssh-banner
+
+info:
+  name: 'SSH version banner detected'
+  author: vigil
+  severity: info
+  description: 'The SSH daemon announces its protocol and software version on connect.'
+  remediation: 'Keep OpenSSH updated and restrict SSH exposure with firewall rules or allow-lists.'
+  reference:
+    - 'https://www.openssh.com/security.html'
+    - 'https://www.rfc-editor.org/rfc/rfc4253#section-4.2'
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: network,ssh,banner
+
+tcp:
+  - host:
+      - '{{Hostname}}:22'
+    read-size: 256
+    matchers:
+      - type: regex
+        name: ssh-banner
+        part: body
+        regex:
+          - '^SSH-[0-9.]+-[^\r\n]+'
+    extractors:
+      - type: regex
+        name: banner
+        part: body
+        group: 1
+        regex:
+          - '^(SSH-[0-9.]+-[^\r\n]+)'

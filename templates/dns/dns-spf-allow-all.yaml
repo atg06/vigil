@@ -1,0 +1,24 @@
+id: dns-spf-allow-all
+
+info:
+  name: 'SPF record allows all senders (+all)'
+  author: vigil
+  severity: medium
+  description: 'The SPF record ends with +all (or a bare all), which authorizes every host on the internet to send mail for the domain.'
+  remediation: 'Replace +all with ~all or -all after listing legitimate senders.'
+  reference:
+    - 'https://www.rfc-editor.org/rfc/rfc7208#section-5.1'
+  metadata:
+    confidence: medium
+    detection-only: true
+  tags: dns,spf,email
+
+dns:
+  - name: '{{FQDN}}'
+    type: TXT
+    matchers:
+      - type: regex
+        name: spf-plus-all
+        part: answer
+        regex:
+          - '(?i)v=spf1[^\"]*\s\+?all(\s|\"|$)'

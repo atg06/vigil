@@ -1,0 +1,32 @@
+id: misconfig-default-apache-page
+
+info:
+  name: 'Default Apache test page'
+  author: vigil
+  severity: info
+  description: 'The stock Apache placeholder page is served, indicating an unconfigured virtual host.'
+  remediation: 'Deploy the real site content or restrict the default virtual host.'
+  reference:
+    - 'https://httpd.apache.org/docs/2.4/vhosts/'
+    - 'https://cwe.mitre.org/data/definitions/1188.html'
+  classification:
+    cwe-id: CWE-1188
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: misconfig,apache,default-page
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: regex
+        name: apache-default
+        part: body
+        regex:
+          - '(Apache2 (Ubuntu|Debian) Default Page|Test Page for the (Apache|HTTP Server)|<h1>It works!</h1>)'

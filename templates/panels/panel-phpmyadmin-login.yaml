@@ -1,0 +1,48 @@
+id: panel-phpmyadmin-login
+
+info:
+  name: 'phpMyAdmin login page detected'
+  author: vigil
+  severity: info
+  description: 'A phpMyAdmin login form is reachable.'
+  remediation: 'Restrict the management interface to trusted networks or place it behind a VPN or authenticating reverse proxy.'
+  reference:
+    - 'https://docs.phpmyadmin.net/en/latest/setup.html'
+  classification:
+    cwe-id: CWE-200
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: panel,exposure,phpmyadmin,database
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/phpmyadmin/index.php'
+      - '{{BaseURL}}/pma/index.php'
+      - '{{BaseURL}}/phpMyAdmin/index.php'
+    redirects: true
+    max-redirects: 3
+    stop-at-first-match: true
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        name: pma
+        part: body
+        words:
+          - 'phpMyAdmin'
+      - type: word
+        name: form
+        part: body
+        words:
+          - 'pma_username'
+    extractors:
+      - type: regex
+        name: version
+        part: body
+        group: 1
+        regex:
+          - '[?&]v=([0-9]+\.[0-9]+\.[0-9]+)'

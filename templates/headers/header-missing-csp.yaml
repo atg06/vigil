@@ -1,0 +1,36 @@
+id: header-missing-csp
+
+info:
+  name: 'Missing Content-Security-Policy header'
+  author: vigil
+  severity: low
+  description: 'The response has no Content-Security-Policy header, removing a key defense-in-depth layer against cross-site scripting.'
+  remediation: 'Define a restrictive Content-Security-Policy and roll it out in report-only mode first.'
+  reference:
+    - 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy'
+    - 'https://cwe.mitre.org/data/definitions/1021.html'
+  classification:
+    cwe-id: CWE-1021
+  metadata:
+    confidence: medium
+    detection-only: true
+  tags: headers,misconfig,csp,xss
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    redirects: true
+    max-redirects: 3
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        name: no-csp
+        part: header
+        words:
+          - 'content-security-policy'
+        negative: true
+        case-insensitive: true

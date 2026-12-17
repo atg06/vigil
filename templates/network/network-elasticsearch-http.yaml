@@ -1,0 +1,45 @@
+id: network-elasticsearch-http
+
+info:
+  name: 'Elasticsearch HTTP API reachable on port 9200'
+  author: vigil
+  severity: high
+  description: 'A plain HTTP GET on port 9200 returns the Elasticsearch banner JSON without authentication.'
+  remediation: 'Enable security, require authentication, and restrict port 9200 to trusted hosts.'
+  reference:
+    - 'https://www.elastic.co/guide/en/elasticsearch/reference/current/security-minimal-setup.html'
+    - 'https://cwe.mitre.org/data/definitions/306.html'
+  classification:
+    cwe-id: CWE-306
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: network,elasticsearch,unauth,database
+
+tcp:
+  - host:
+      - '{{Hostname}}:9200'
+    inputs:
+      - data: "GET / HTTP/1.0\r\nHost: {{Hostname}}\r\n\r\n"
+    read-size: 4096
+    matchers-condition: and
+    matchers:
+      - type: word
+        name: es-json
+        part: body
+        words:
+          - 'cluster_name'
+          - 'lucene_version'
+        condition: and
+      - type: word
+        name: ok
+        part: body
+        words:
+          - '200 OK'
+    extractors:
+      - type: regex
+        name: version
+        part: body
+        group: 1
+        regex:
+          - '\"number\"\s*:\s*\"([^\"]+)\"'

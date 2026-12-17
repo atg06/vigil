@@ -1,0 +1,42 @@
+id: panel-wordpress-login
+
+info:
+  name: 'WordPress login page detected'
+  author: vigil
+  severity: info
+  description: 'A WordPress login page is reachable.'
+  remediation: 'Restrict the management interface to trusted networks or place it behind a VPN or authenticating reverse proxy.'
+  reference:
+    - 'https://developer.wordpress.org/advanced-administration/security/hardening/'
+  classification:
+    cwe-id: CWE-200
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: panel,exposure,wordpress,cms
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/wp-login.php'
+    redirects: true
+    max-redirects: 3
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        name: login-form
+        part: body
+        words:
+          - 'user_login'
+          - 'wp-submit'
+        condition: and
+    extractors:
+      - type: regex
+        name: version
+        part: body
+        group: 1
+        regex:
+          - 'ver=([0-9]+\.[0-9]+(\.[0-9]+)?)'

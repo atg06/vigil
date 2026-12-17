@@ -1,0 +1,37 @@
+id: misconfig-django-debug-mode
+
+info:
+  name: 'Django debug mode enabled'
+  author: vigil
+  severity: high
+  description: 'A non-existent URL returns Django''s detailed debug 404 page, meaning DEBUG = True is set in production and settings and URL patterns are disclosed.'
+  remediation: 'Set DEBUG = False in production and configure ALLOWED_HOSTS.'
+  reference:
+    - 'https://docs.djangoproject.com/en/stable/ref/settings/#debug'
+    - 'https://cwe.mitre.org/data/definitions/489.html'
+  classification:
+    cwe-id: CWE-489
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: misconfig,django,debug,python
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/vigil-nonexistent-8f3a2c/'
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 404
+      - type: word
+        name: debug-true
+        part: body
+        words:
+          - 'DEBUG = True'
+      - type: regex
+        name: urlconf
+        part: body
+        regex:
+          - '(?i)URLconf|Django tried these URL patterns'

@@ -1,0 +1,45 @@
+id: panel-grafana-login
+
+info:
+  name: 'Grafana login panel detected'
+  author: vigil
+  severity: info
+  description: 'A Grafana login page is reachable from the internet.'
+  remediation: 'Restrict the management interface to trusted networks or place it behind a VPN or authenticating reverse proxy.'
+  reference:
+    - 'https://grafana.com/docs/grafana/latest/setup-grafana/configure-security/'
+  classification:
+    cwe-id: CWE-200
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: panel,exposure,grafana,monitoring
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/login'
+    redirects: true
+    max-redirects: 3
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        name: grafana
+        part: body
+        words:
+          - 'Grafana'
+      - type: regex
+        name: boot
+        part: body
+        regex:
+          - 'grafanaBootData|\"buildInfo\"'
+    extractors:
+      - type: regex
+        name: version
+        part: body
+        group: 1
+        regex:
+          - '\"version\"\s*:\s*\"([0-9]+\.[0-9]+\.[0-9]+[^\"]*)\"'

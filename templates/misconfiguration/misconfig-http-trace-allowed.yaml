@@ -1,0 +1,29 @@
+id: misconfig-http-trace-allowed
+
+info:
+  name: 'HTTP TRACE method advertised'
+  author: vigil
+  severity: low
+  description: 'An OPTIONS response lists TRACE in the Allow header. TRACE is rarely needed and can aid cross-site tracing; only the advertised methods are inspected, TRACE is never sent.'
+  remediation: 'Disable TRACE (TraceEnable off in Apache) on all virtual hosts.'
+  reference:
+    - 'https://cwe.mitre.org/data/definitions/693.html'
+    - 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/TRACE'
+  classification:
+    cwe-id: CWE-693
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: misconfig,http-methods,trace
+
+http:
+  - method: OPTIONS
+    path:
+      - '{{BaseURL}}/'
+    matchers-condition: and
+    matchers:
+      - type: regex
+        name: allow-trace
+        part: header
+        regex:
+          - '(?im)^allow:.*\bTRACE\b'

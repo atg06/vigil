@@ -1,0 +1,42 @@
+id: panel-nextcloud-status
+
+info:
+  name: 'Nextcloud instance detected'
+  author: vigil
+  severity: info
+  description: 'A Nextcloud status document is publicly readable.'
+  remediation: 'Restrict the management interface to trusted networks or place it behind a VPN or authenticating reverse proxy.'
+  reference:
+    - 'https://docs.nextcloud.com/server/latest/admin_manual/'
+  classification:
+    cwe-id: CWE-200
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: panel,exposure,nextcloud,storage
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/status.php'
+    redirects: true
+    max-redirects: 3
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        name: nc-json
+        part: body
+        words:
+          - '"installed"'
+          - '"productname"'
+        condition: and
+    extractors:
+      - type: regex
+        name: version
+        part: body
+        group: 1
+        regex:
+          - '\"versionstring\"\s*:\s*\"([^\"]+)\"'

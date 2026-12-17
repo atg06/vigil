@@ -1,0 +1,49 @@
+id: exposed-swagger-api-docs
+
+info:
+  name: 'Exposed Swagger/OpenAPI definition'
+  author: vigil
+  severity: info
+  description: 'An OpenAPI or Swagger JSON document is publicly available and enumerates endpoints and parameters of the API.'
+  remediation: 'Restrict API documentation to authenticated users in production if the API is not meant to be public.'
+  reference:
+    - 'https://cwe.mitre.org/data/definitions/200.html'
+    - 'https://swagger.io/specification/'
+  classification:
+    cwe-id: CWE-200
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: exposure,swagger,openapi,api
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/swagger.json'
+      - '{{BaseURL}}/openapi.json'
+      - '{{BaseURL}}/v2/api-docs'
+      - '{{BaseURL}}/v3/api-docs'
+      - '{{BaseURL}}/swagger/v1/swagger.json'
+    stop-at-first-match: true
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: regex
+        name: spec-version
+        part: body
+        regex:
+          - '\"(swagger|openapi)\"\s*:\s*\"[0-9.]+\"'
+      - type: word
+        name: paths
+        part: body
+        words:
+          - '"paths"'
+    extractors:
+      - type: regex
+        name: api-title
+        part: body
+        group: 1
+        regex:
+          - '\"title\"\s*:\s*\"([^\"]+)\"'

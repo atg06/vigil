@@ -1,0 +1,10 @@
+id: admin-panel
+info:
+  name: Duplicate
+  author: vigil
+  severity: info
+http:
+  - path: ["{{BaseURL}}/"]
+    matchers:
+      - type: status
+        status: [200]

@@ -1,0 +1,29 @@
+id: misconfig-error-page-stack-trace
+
+info:
+  name: 'Error page discloses stack trace'
+  author: vigil
+  severity: medium
+  description: 'Requesting a non-existent path returns an error page containing a language stack trace with file paths and class names.'
+  remediation: 'Disable verbose errors in production and serve a generic error page.'
+  reference:
+    - 'https://cwe.mitre.org/data/definitions/209.html'
+    - 'https://owasp.org/www-project-web-security-testing-guide/stable/08-Testing_for_Error_Handling/02-Testing_for_Stack_Traces'
+  classification:
+    cwe-id: CWE-209
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: misconfig,error,stack-trace,info-leak
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/vigil-nonexistent-8f3a2c'
+    matchers-condition: or
+    matchers:
+      - type: regex
+        name: trace
+        part: body
+        regex:
+          - '(?i)(at [\w.$]+\([\w.]+\.java:\d+\)|Traceback \(most recent call last\)|System\.\w+Exception|in /[\w/.-]+\.php on line \d+|Stack trace:|at \w+ \(/[\w/.-]+\.js:\d+:\d+\))'

@@ -1,0 +1,42 @@
+id: panel-portainer
+
+info:
+  name: 'Portainer interface detected'
+  author: vigil
+  severity: info
+  description: 'A Portainer instance exposes its unauthenticated status endpoint.'
+  remediation: 'Restrict the management interface to trusted networks or place it behind a VPN or authenticating reverse proxy.'
+  reference:
+    - 'https://docs.portainer.io/'
+  classification:
+    cwe-id: CWE-200
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: panel,exposure,portainer,docker
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/api/system/status'
+    redirects: true
+    max-redirects: 3
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        name: portainer-json
+        part: body
+        words:
+          - '"Version"'
+          - '"InstanceID"'
+        condition: and
+    extractors:
+      - type: regex
+        name: version
+        part: body
+        group: 1
+        regex:
+          - '\"Version\"\s*:\s*\"([^\"]+)\"'

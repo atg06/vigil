@@ -1,0 +1,49 @@
+id: exposed-git-head
+
+info:
+  name: 'Exposed Git HEAD reference (.git/HEAD)'
+  author: vigil
+  severity: high
+  description: 'The .git/HEAD file is reachable over HTTP and points at a branch reference, indicating an exposed repository directory.'
+  remediation: 'Deny access to .git in the web server configuration and avoid deploying repository metadata.'
+  reference:
+    - 'https://cwe.mitre.org/data/definitions/538.html'
+    - 'https://git-scm.com/docs/gitrepository-layout'
+  classification:
+    cwe-id: CWE-538
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: exposure,git,vcs
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/.git/HEAD'
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: regex
+        name: head-ref
+        part: body
+        regex:
+          - '^ref:\s+refs/heads/[\w./-]+\s*$'
+      - type: word
+        name: not-html
+        part: body
+        words:
+          - '<html'
+          - '<!doctype html'
+          - '<body'
+        condition: or
+        negative: true
+        case-insensitive: true
+    extractors:
+      - type: regex
+        name: branch
+        part: body
+        group: 1
+        regex:
+          - 'refs/heads/([\w./-]+)'

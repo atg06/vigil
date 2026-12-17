@@ -1,0 +1,40 @@
+id: panel-pfsense-login
+
+info:
+  name: 'pfSense login page detected'
+  author: vigil
+  severity: info
+  description: 'A pfSense firewall web login is reachable.'
+  remediation: 'Restrict the management interface to trusted networks or place it behind a VPN or authenticating reverse proxy.'
+  reference:
+    - 'https://docs.netgate.com/pfsense/en/latest/config/advanced-admin.html'
+  classification:
+    cwe-id: CWE-200
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: panel,exposure,pfsense,firewall
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    redirects: true
+    max-redirects: 3
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        name: pfsense
+        part: body
+        words:
+          - 'pfSense'
+      - type: word
+        name: form
+        part: body
+        words:
+          - 'usernamefld'
+          - 'passwordfld'
+        condition: and

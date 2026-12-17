@@ -1,0 +1,31 @@
+id: dns-wildcard-record
+
+info:
+  name: 'Wildcard DNS record detected'
+  author: vigil
+  severity: info
+  description: 'A random, non-existent label under the domain resolves to an address, meaning a wildcard record exists. This affects subdomain enumeration and takeover analysis.'
+  remediation: 'Review whether the wildcard record is intended; prefer explicit records for production hosts.'
+  reference:
+    - 'https://www.rfc-editor.org/rfc/rfc4592'
+  metadata:
+    confidence: medium
+    detection-only: true
+  tags: dns,wildcard,recon
+
+dns:
+  - name: 'vigil-wildcard-probe-7c1e.{{FQDN}}'
+    type: A
+    matchers:
+      - type: regex
+        name: resolves
+        part: answer
+        regex:
+          - '\b\d{1,3}(\.\d{1,3}){3}\b'
+    extractors:
+      - type: regex
+        name: address
+        part: answer
+        group: 1
+        regex:
+          - '\b(\d{1,3}(?:\.\d{1,3}){3})\b'

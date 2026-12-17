@@ -1,0 +1,53 @@
+id: exposed-apache-server-status
+
+info:
+  name: 'Exposed Apache server-status page'
+  author: vigil
+  severity: medium
+  description: 'The Apache mod_status page is reachable and lists worker activity, client IP addresses, and requested URLs.'
+  remediation: 'Restrict /server-status to localhost or trusted admin networks.'
+  reference:
+    - 'https://cwe.mitre.org/data/definitions/200.html'
+    - 'https://httpd.apache.org/docs/2.4/mod/mod_status.html'
+  classification:
+    cwe-id: CWE-200
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: exposure,apache,status,misconfig
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/server-status'
+      - '{{BaseURL}}/server-status?auto'
+    stop-at-first-match: true
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        name: status-title
+        part: body
+        words:
+          - 'Apache Server Status for'
+          - 'Total Accesses:'
+        condition: or
+      - type: word
+        name: status-body
+        part: body
+        words:
+          - 'Server Version'
+          - 'ServerVersion:'
+          - 'Server uptime'
+          - 'ServerUptimeSeconds'
+        condition: or
+    extractors:
+      - type: regex
+        name: server-version
+        part: body
+        group: 1
+        regex:
+          - 'Server Version:\s*([^<\r\n]+)'
+          - 'ServerVersion:\s*([^\r\n]+)'

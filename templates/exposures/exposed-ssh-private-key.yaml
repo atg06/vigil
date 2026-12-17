@@ -1,0 +1,46 @@
+id: exposed-ssh-private-key
+
+info:
+  name: 'Exposed SSH private key file'
+  author: vigil
+  severity: critical
+  description: 'A file named like an SSH private key is served and its content starts with a PEM private key header.'
+  remediation: 'Remove the key from the web root immediately, revoke it everywhere it is authorized, and issue a new key pair.'
+  reference:
+    - 'https://cwe.mitre.org/data/definitions/321.html'
+    - 'https://www.openssh.com/manual.html'
+  classification:
+    cwe-id: CWE-321
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: exposure,ssh,private-key,secrets
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/id_rsa'
+      - '{{BaseURL}}/.ssh/id_rsa'
+      - '{{BaseURL}}/id_ed25519'
+      - '{{BaseURL}}/.ssh/id_ed25519'
+    stop-at-first-match: true
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: regex
+        name: pem-header
+        part: body
+        regex:
+          - '-----BEGIN (RSA |OPENSSH |EC |DSA )?PRIVATE KEY-----'
+      - type: word
+        name: not-html
+        part: body
+        words:
+          - '<html'
+          - '<!doctype html'
+          - '<body'
+        condition: or
+        negative: true
+        case-insensitive: true

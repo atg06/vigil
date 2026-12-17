@@ -1,0 +1,47 @@
+id: exposed-svn-entries
+
+info:
+  name: 'Exposed Subversion metadata (.svn/entries)'
+  author: vigil
+  severity: high
+  description: 'The .svn/entries file is reachable, exposing version-control metadata and file listings of the application source tree.'
+  remediation: 'Deploy exported trees (svn export) and deny access to .svn directories.'
+  reference:
+    - 'https://cwe.mitre.org/data/definitions/538.html'
+    - 'https://svnbook.red-bean.com/'
+  classification:
+    cwe-id: CWE-538
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: exposure,svn,vcs
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/.svn/entries'
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: regex
+        name: svn-entry
+        part: body
+        regex:
+          - '(?m)^(dir|file)\s*$'
+      - type: regex
+        name: svn-format
+        part: body
+        regex:
+          - '(?m)^\d+\s*$'
+      - type: word
+        name: not-html
+        part: body
+        words:
+          - '<html'
+          - '<!doctype html'
+          - '<body'
+        condition: or
+        negative: true
+        case-insensitive: true

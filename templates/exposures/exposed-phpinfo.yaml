@@ -1,0 +1,53 @@
+id: exposed-phpinfo
+
+info:
+  name: 'Exposed phpinfo() page'
+  author: vigil
+  severity: medium
+  description: 'A phpinfo() diagnostic page is publicly reachable and discloses PHP version, modules, environment variables, and filesystem paths.'
+  remediation: 'Delete diagnostic scripts from production servers.'
+  reference:
+    - 'https://cwe.mitre.org/data/definitions/200.html'
+    - 'https://www.php.net/manual/en/function.phpinfo.php'
+  classification:
+    cwe-id: CWE-200
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: exposure,php,phpinfo,debug
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/phpinfo.php'
+      - '{{BaseURL}}/info.php'
+      - '{{BaseURL}}/php.php'
+      - '{{BaseURL}}/i.php'
+    stop-at-first-match: true
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        name: phpinfo-title
+        part: body
+        words:
+          - 'PHP Version'
+          - 'phpinfo()'
+        condition: or
+      - type: word
+        name: phpinfo-section
+        part: body
+        words:
+          - 'Configuration File (php.ini) Path'
+          - 'PHP Credits'
+          - 'Loaded Configuration File'
+        condition: or
+    extractors:
+      - type: regex
+        name: php-version
+        part: body
+        group: 1
+        regex:
+          - 'PHP Version\s*(?:</td><td class=\"v\">)?\s*([0-9]+\.[0-9]+\.[0-9]+)'

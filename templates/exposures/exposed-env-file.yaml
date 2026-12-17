@@ -1,0 +1,45 @@
+id: exposed-env-file
+
+info:
+  name: 'Exposed environment file (.env)'
+  author: vigil
+  severity: high
+  description: 'A .env style file is downloadable and contains KEY=value pairs that commonly hold database passwords, API keys, and application secrets.'
+  remediation: 'Remove the file from the web root, deny access to it at the web server level, and rotate any credentials it contained.'
+  reference:
+    - 'https://cwe.mitre.org/data/definitions/538.html'
+    - 'https://12factor.net/config'
+  classification:
+    cwe-id: CWE-538
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: exposure,env,secrets,config
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/.env'
+      - '{{BaseURL}}/.env.production'
+      - '{{BaseURL}}/.env.local'
+    stop-at-first-match: true
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: regex
+        name: env-keys
+        part: body
+        regex:
+          - '(?m)^(APP|DB|DATABASE|SECRET|API|AWS|MAIL|REDIS|JWT|SMTP|STRIPE)[A-Z0-9_]*\s*='
+      - type: word
+        name: not-html
+        part: body
+        words:
+          - '<html'
+          - '<!doctype html'
+          - '<body'
+        condition: or
+        negative: true
+        case-insensitive: true

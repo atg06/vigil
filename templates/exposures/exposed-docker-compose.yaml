@@ -1,0 +1,49 @@
+id: exposed-docker-compose
+
+info:
+  name: 'Exposed docker-compose file'
+  author: vigil
+  severity: medium
+  description: 'A Docker Compose definition is downloadable and reveals services, images, ports, and often environment variables with credentials.'
+  remediation: 'Keep deployment descriptors out of the web root and move secrets to a secret store.'
+  reference:
+    - 'https://cwe.mitre.org/data/definitions/538.html'
+    - 'https://docs.docker.com/compose/compose-file/'
+  classification:
+    cwe-id: CWE-538
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: exposure,docker,compose,config
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/docker-compose.yml'
+      - '{{BaseURL}}/docker-compose.yaml'
+    stop-at-first-match: true
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: regex
+        name: services
+        part: body
+        regex:
+          - '(?m)^services:\s*$'
+      - type: regex
+        name: service-keys
+        part: body
+        regex:
+          - '(?m)^\s+(image|build|ports|environment):'
+      - type: word
+        name: not-html
+        part: body
+        words:
+          - '<html'
+          - '<!doctype html'
+          - '<body'
+        condition: or
+        negative: true
+        case-insensitive: true

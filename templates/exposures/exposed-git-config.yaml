@@ -1,0 +1,54 @@
+id: exposed-git-config
+
+info:
+  name: 'Exposed Git repository configuration (.git/config)'
+  author: vigil
+  severity: high
+  description: 'The .git/config file is served over HTTP, which usually means the whole .git directory is readable and source code and history can be reconstructed.'
+  remediation: 'Block access to dot-directories in the web server configuration and deploy build artifacts instead of a repository checkout.'
+  reference:
+    - 'https://cwe.mitre.org/data/definitions/538.html'
+    - 'https://owasp.org/www-project-web-security-testing-guide/stable/02-Configuration_and_Deployment_Management_Testing/04-Review_Old_Backup_and_Unreferenced_Files_for_Sensitive_Information'
+  classification:
+    cwe-id: CWE-538
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: exposure,git,config,vcs
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/.git/config'
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        name: git-core
+        part: body
+        words:
+          - '[core]'
+      - type: regex
+        name: git-keys
+        part: body
+        regex:
+          - '(?m)^\s*(repositoryformatversion|filemode|bare)\s*='
+      - type: word
+        name: not-html
+        part: body
+        words:
+          - '<html'
+          - '<!doctype html'
+          - '<body'
+        condition: or
+        negative: true
+        case-insensitive: true
+    extractors:
+      - type: regex
+        name: remote-url
+        part: body
+        group: 1
+        regex:
+          - 'url\s*=\s*(\S+)'

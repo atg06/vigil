@@ -1,0 +1,31 @@
+id: exposed-ds-store
+
+info:
+  name: 'Exposed macOS .DS_Store file'
+  author: vigil
+  severity: low
+  description: 'A .DS_Store metadata file is served and leaks the names of files and folders in the directory, which can reveal hidden paths.'
+  remediation: 'Remove .DS_Store files from deployments and deny access to dot-files in the web server.'
+  reference:
+    - 'https://cwe.mitre.org/data/definitions/538.html'
+    - 'https://support.apple.com/en-us/guide/mac-help/mchlp1136/mac'
+  classification:
+    cwe-id: CWE-538
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: exposure,macos,ds-store,files
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/.DS_Store'
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: binary
+        part: body
+        binary:
+          - '0000000142756431'

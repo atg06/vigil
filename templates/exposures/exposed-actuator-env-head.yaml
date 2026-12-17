@@ -1,0 +1,37 @@
+id: exposed-actuator-env-head
+
+info:
+  name: 'Spring Boot Actuator env endpoint reachable'
+  author: vigil
+  severity: high
+  description: 'A HEAD request to the Spring Boot Actuator env endpoint succeeds with a JSON content type, meaning environment properties may be readable. Existence check only; verification required.'
+  remediation: 'Limit exposed actuator endpoints, secure them with authentication, and never expose env publicly.'
+  reference:
+    - 'https://cwe.mitre.org/data/definitions/200.html'
+    - 'https://docs.spring.io/spring-boot/reference/actuator/endpoints.html'
+  classification:
+    cwe-id: CWE-200
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: exposure,spring,actuator,env
+
+http:
+  - method: HEAD
+    path:
+      - '{{BaseURL}}/actuator/env'
+      - '{{BaseURL}}/env'
+    stop-at-first-match: true
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        name: json-type
+        part: header
+        words:
+          - 'application/json'
+          - 'application/vnd.spring-boot.actuator'
+        condition: or
+        case-insensitive: true

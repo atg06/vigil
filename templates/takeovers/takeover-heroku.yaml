@@ -1,0 +1,34 @@
+id: takeover-heroku
+
+info:
+  name: 'Possible Heroku subdomain takeover'
+  author: vigil
+  severity: high
+  description: 'The page matches the unclaimed-resource fingerprint of Heroku. If a DNS record still points at this service, the subdomain may be claimable by a third party. Verification required: confirm the DNS record and provider state manually.'
+  remediation: 'Remove the dangling DNS record or reclaim the resource at Heroku.'
+  reference:
+    - 'https://devcenter.heroku.com/articles/custom-domains'
+    - 'https://developer.mozilla.org/en-US/docs/Web/Security/Subdomain_takeovers'
+  classification:
+    cwe-id: CWE-1219
+  metadata:
+    confidence: medium
+    detection-only: true
+  tags: takeover,subdomain,heroku
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    redirects: true
+    max-redirects: 3
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 404
+      - type: word
+        name: heroku
+        part: body
+        words:
+          - 'No such app'

@@ -1,0 +1,42 @@
+id: exposed-npmrc
+
+info:
+  name: 'Exposed .npmrc file'
+  author: vigil
+  severity: high
+  description: 'An .npmrc file is downloadable and may contain registry authentication tokens.'
+  remediation: 'Remove the file from the web root, deny access to it at the web server level, and rotate any credentials it contained.'
+  reference:
+    - 'https://cwe.mitre.org/data/definitions/522.html'
+    - 'https://docs.npmjs.com/cli/configuring-npm/npmrc'
+  classification:
+    cwe-id: CWE-522
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: exposure,npm,secrets,config
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/.npmrc'
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: regex
+        name: npmrc-key
+        part: body
+        regex:
+          - '(?m)^(//[^\s=]+:)?(_authToken|_auth|_password|registry)\s*='
+      - type: word
+        name: not-html
+        part: body
+        words:
+          - '<html'
+          - '<!doctype html'
+          - '<body'
+        condition: or
+        negative: true
+        case-insensitive: true

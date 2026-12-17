@@ -1,0 +1,31 @@
+id: misconfig-cors-wildcard
+
+info:
+  name: 'CORS allows any origin (wildcard)'
+  author: vigil
+  severity: low
+  description: 'The server answers with Access-Control-Allow-Origin: * which lets any website read its responses from a browser. Impact depends on whether the content is public.'
+  remediation: 'Restrict allowed origins to an explicit allow-list where responses are not intended to be public.'
+  reference:
+    - 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Access-Control-Allow-Origin'
+    - 'https://cwe.mitre.org/data/definitions/942.html'
+  classification:
+    cwe-id: CWE-942
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: misconfig,cors,headers
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    headers:
+      Origin: 'https://vigil-probe.invalid'
+    matchers-condition: and
+    matchers:
+      - type: regex
+        name: acao-wildcard
+        part: header
+        regex:
+          - '(?im)^access-control-allow-origin:\s*\*\s*$'

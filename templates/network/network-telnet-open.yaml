@@ -1,0 +1,30 @@
+id: network-telnet-open
+
+info:
+  name: 'Telnet service reachable'
+  author: vigil
+  severity: medium
+  description: 'A service speaks the Telnet protocol (IAC negotiation bytes), which transmits credentials and data in clear text.'
+  remediation: 'Disable Telnet and use SSH; restrict the port with a firewall.'
+  reference:
+    - 'https://www.rfc-editor.org/rfc/rfc854'
+    - 'https://cwe.mitre.org/data/definitions/319.html'
+  classification:
+    cwe-id: CWE-319
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: network,telnet,cleartext
+
+tcp:
+  - host:
+      - '{{Hostname}}:23'
+    read-size: 512
+    matchers:
+      - type: binary
+        part: body
+        binary:
+          - 'fffb'
+          - 'fffd'
+          - 'fffe'
+          - 'fffc'

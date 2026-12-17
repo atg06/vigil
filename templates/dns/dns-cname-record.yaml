@@ -1,0 +1,31 @@
+id: dns-cname-record
+
+info:
+  name: 'CNAME record at host'
+  author: vigil
+  severity: info
+  description: 'The host is an alias for another name; useful context for third-party service and takeover analysis.'
+  remediation: 'No action required; ensure the target service is still owned and active.'
+  reference:
+    - 'https://www.rfc-editor.org/rfc/rfc1034'
+  metadata:
+    confidence: medium
+    detection-only: true
+  tags: dns,cname,recon
+
+dns:
+  - name: '{{FQDN}}'
+    type: CNAME
+    matchers:
+      - type: regex
+        name: cname
+        part: answer
+        regex:
+          - '(?i)\bCNAME\b'
+    extractors:
+      - type: regex
+        name: target
+        part: answer
+        group: 1
+        regex:
+          - '(?i)\bCNAME\s+(\S+)'

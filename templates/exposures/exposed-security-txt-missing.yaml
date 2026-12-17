@@ -1,0 +1,31 @@
+id: exposed-security-txt-missing
+
+info:
+  name: 'No security.txt contact file published'
+  author: vigil
+  severity: info
+  description: 'The site does not publish a /.well-known/security.txt file with a Contact field, so researchers have no documented way to report vulnerabilities.'
+  remediation: 'Publish a security.txt file as described in RFC 9116 with at least Contact and Expires fields.'
+  reference:
+    - 'https://www.rfc-editor.org/rfc/rfc9116'
+    - 'https://securitytxt.org/'
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: exposure,security-txt,policy
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/.well-known/security.txt'
+    matchers-condition: and
+    matchers:
+      - type: dsl
+        dsl:
+          - 'status_code > 0'
+      - type: regex
+        name: no-contact
+        part: body
+        regex:
+          - '(?im)^\s*contact:\s*\S+'
+        negative: true

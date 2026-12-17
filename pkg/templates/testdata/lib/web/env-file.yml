@@ -1,0 +1,13 @@
+id: env-file
+info:
+  name: Exposed .env File
+  author: [vigil, tester]
+  severity: high
+  description: A .env file is publicly readable.
+  remediation: Remove the file from the web root.
+  tags: [exposure, config]
+http:
+  - path: ["{{BaseURL}}/.env"]
+    matchers:
+      - type: regex
+        regex: ["(?m)^[A-Z_]+="]

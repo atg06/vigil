@@ -1,0 +1,20 @@
+dist/
+/vigil
+*.exe
+coverage.out
+
+# Added by pre-publish check
+bin/
+*.test
+.env
+.env.*
+*.pem
+*.key
+*.keystore
+*.jks
+.DS_Store
+Thumbs.db
+*.orig
+*.rej
+ofis/
+.claude/

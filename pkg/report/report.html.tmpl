@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="{{.Meta.Lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{.Meta.Tool}} - {{.L.title}} - {{.Meta.Target}}</title>
+<style>{{.CSS}}</style>
+</head>
+<body class="view-cards">
+<header class="hero">
+  <div class="hero-text">
+    <div class="brand">{{.Meta.Tool}} <span class="ver">{{.Meta.Version}}</span></div>
+    <h1>{{.L.title}}</h1>
+    <div class="target">{{.L.target}}: <b>{{.Meta.Target}}</b></div>
+    <div class="meta">
+      {{if .Started}}<span>{{.L.started}}: {{.Started}}</span>{{end}}
+      {{if .Duration}}<span>{{.L.duration}}: {{.Duration}}</span>{{end}}
+      {{if .Meta.Modules}}<span>{{.L.modules}}: {{range $i, $m := .Meta.Modules}}{{if $i}}, {{end}}{{$m}}{{end}}</span>{{end}}
+    </div>
+  </div>
+  <div class="grade-box">
+    <div class="grade" style="{{.GradeColor}}" aria-label="{{.L.grade}}">{{.Meta.Grade}}</div>
+    <div class="ring">{{.Ring}}</div>
+  </div>
+</header>
+
+<main>
+<section class="cards">
+{{range .Cards}}<div class="card sev-{{.Key}}"><div class="n">{{.Count}}</div><div class="l">{{.Label}}</div></div>
+{{end}}
+</section>
+<section class="dist"><h2>{{.L.distribution}}</h2>{{.Bar}}</section>
+{{if .Stats}}<section class="stats">{{range .Stats}}<span class="stat">{{.K}}: <b>{{.V}}</b></span>{{end}}</section>{{end}}
+
+<section class="toolbar">
+  <input id="q" type="search" placeholder="{{.L.search}}" aria-label="{{.L.search}}">
+  <select id="sev" aria-label="{{.L.severity}}">
+    <option value="">{{.L.severity}}: {{.L.all}}</option>
+    {{range .Cards}}<option value="{{.Key}}">{{.Label}} ({{.Count}})</option>{{end}}
+  </select>
+  <div class="chips" id="chips">
+    <button class="chip active" data-mod="">{{.L.all}}</button>
+    {{range .Mods}}<button class="chip" data-mod="{{.Key}}">{{.Label}} <i>{{.Count}}</i></button>{{end}}
+  </div>
+  <div class="views">
+    <button id="vcards" class="active">{{.L.card_view}}</button>
+    <button id="vtable">{{.L.table_view}}</button>
+  </div>
+  <span id="count" class="count" data-total="{{.Total}}" data-label="{{.L.shown}}"></span>
+</section>
+
+{{if not .Findings}}<p class="empty">{{.L.no_findings}}</p>{{end}}
+
+<section id="cardview">
+{{range .Findings}}
+<details class="item f sev-{{.SevKey}}" data-sev="{{.SevKey}}" data-mod="{{.Module}}" data-q="{{.Search}}">
+  <summary><span class="badge sev-{{.SevKey}}">{{.SevLabel}}</span> <span class="fname">{{.Name}}</span>
+    <span class="fid">{{.ID}}</span> <span class="fmod">{{.ModLabel}}</span><span class="fmatched">{{.Matched}}</span></summary>
+  <div class="body">
+    <dl>
+      <dt>{{$.L.id}}</dt><dd><code>{{.ID}}</code></dd>
+      <dt>{{$.L.matched}}</dt><dd><code>{{.Matched}}</code></dd>
+      {{if .Tags}}<dt>{{$.L.tags}}</dt><dd>{{range .Tags}}<span class="tag">{{.}}</span> {{end}}</dd>{{end}}
+    </dl>
+    {{if .Description}}<h4>{{$.L.description}}</h4><p>{{.Description}}</p>{{end}}
+    {{if .Evidence}}<h4>{{$.L.evidence}} <button class="copy" data-copied="{{$.L.copied}}" data-label="{{$.L.copy}}">{{$.L.copy}}</button></h4><pre>{{.Evidence}}</pre>{{end}}
+    {{if .Extra}}<h4>{{$.L.extracted}}</h4><ul>{{range .Extra}}<li><b>{{.K}}</b>: {{.V}}</li>{{end}}</ul>{{end}}
+    {{if .Remediation}}<h4>{{$.L.remediation}}</h4><p class="fix">{{.Remediation}}</p>{{end}}
+    {{if .Refs}}<h4>{{$.L.references}}</h4><ul>{{range .Refs}}<li><a href="{{.}}" rel="noopener noreferrer" target="_blank">{{.}}</a></li>{{end}}</ul>{{end}}
+  </div>
+</details>
+{{end}}
+</section>
+
+<section id="tableview">
+<table>
+<thead><tr><th>{{.L.severity}}</th><th>{{.L.module}}</th><th>{{.L.id}}</th><th>{{.L.name}}</th><th>{{.L.matched}}</th></tr></thead>
+<tbody>
+{{range .Findings}}<tr class="item" data-sev="{{.SevKey}}" data-mod="{{.Module}}" data-q="{{.Search}}"><td><span class="badge sev-{{.SevKey}}">{{.SevLabel}}</span></td><td>{{.ModLabel}}</td><td><code>{{.ID}}</code></td><td>{{.Name}}</td><td><code>{{.Matched}}</code></td></tr>
+{{end}}
+</tbody>
+</table>
+</section>
+</main>
+<footer>{{.L.generated}} {{.Meta.Tool}} {{.Meta.Version}}</footer>
+<script>{{.JS}}</script>
+</body>
+</html>

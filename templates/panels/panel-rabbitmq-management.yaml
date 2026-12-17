@@ -1,0 +1,33 @@
+id: panel-rabbitmq-management
+
+info:
+  name: 'RabbitMQ management console detected'
+  author: vigil
+  severity: info
+  description: 'A RabbitMQ management console is reachable.'
+  remediation: 'Restrict the management interface to trusted networks or place it behind a VPN or authenticating reverse proxy.'
+  reference:
+    - 'https://www.rabbitmq.com/docs/management'
+  classification:
+    cwe-id: CWE-200
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: panel,exposure,rabbitmq,queue
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    redirects: true
+    max-redirects: 3
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        name: rabbit
+        part: body
+        words:
+          - 'RabbitMQ Management'

@@ -1,0 +1,42 @@
+id: exposed-hg-repository
+
+info:
+  name: 'Exposed Mercurial repository metadata (.hg)'
+  author: vigil
+  severity: high
+  description: 'The .hg/requires file is served over HTTP, indicating a Mercurial repository directory is exposed.'
+  remediation: 'Deny access to .hg directories and deploy clean build output.'
+  reference:
+    - 'https://cwe.mitre.org/data/definitions/538.html'
+    - 'https://www.mercurial-scm.org/'
+  classification:
+    cwe-id: CWE-538
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: exposure,hg,mercurial,vcs
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/.hg/requires'
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: regex
+        name: hg-requires
+        part: body
+        regex:
+          - '(?m)^(revlogv1|store|fncache|dotencode|generaldelta)\s*$'
+      - type: word
+        name: not-html
+        part: body
+        words:
+          - '<html'
+          - '<!doctype html'
+          - '<body'
+        condition: or
+        negative: true
+        case-insensitive: true

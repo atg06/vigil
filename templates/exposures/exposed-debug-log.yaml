@@ -1,0 +1,47 @@
+id: exposed-debug-log
+
+info:
+  name: 'Exposed application debug log'
+  author: vigil
+  severity: medium
+  description: 'A log file is publicly readable and contains timestamped error entries or stack traces that may leak paths, queries, and tokens.'
+  remediation: 'Store logs outside the web root and deny direct access to log files.'
+  reference:
+    - 'https://cwe.mitre.org/data/definitions/532.html'
+    - 'https://owasp.org/www-project-web-security-testing-guide/stable/08-Testing_for_Error_Handling/01-Testing_for_Improper_Error_Handling'
+  classification:
+    cwe-id: CWE-532
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: exposure,logs,debug
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/debug.log'
+      - '{{BaseURL}}/storage/logs/laravel.log'
+      - '{{BaseURL}}/error.log'
+      - '{{BaseURL}}/npm-debug.log'
+      - '{{BaseURL}}/log/development.log'
+    stop-at-first-match: true
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: regex
+        name: log-line
+        part: body
+        regex:
+          - '(?i)(\[\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}[^\]]*\]\s+[\w.]+\.(ERROR|DEBUG|WARNING|CRITICAL)|Stack trace:|PHP (Fatal error|Warning|Notice)|Traceback \(most recent call last\))'
+      - type: word
+        name: not-html
+        part: body
+        words:
+          - '<html'
+          - '<!doctype html'
+          - '<body'
+        condition: or
+        negative: true
+        case-insensitive: true

@@ -1,0 +1,26 @@
+id: tech-favicon-hash
+
+info:
+  name: 'Favicon mmh3 hash fingerprint (Spring Boot default icon example)'
+  author: vigil
+  severity: info
+  description: 'Demonstrates favicon fingerprinting: the mmh3 hash of the base64-encoded favicon matches a hash widely reported for the default Spring Boot icon. Treat as a hint only.'
+  remediation: 'No action required; consider hiding version details to reduce fingerprinting.'
+  reference:
+    - 'https://owasp.org/www-community/controls/Fingerprinting'
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: tech,favicon,fingerprint,spring
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/favicon.ico'
+    redirects: true
+    max-redirects: 3
+    matchers-condition: and
+    matchers:
+      - type: dsl
+        dsl:
+          - 'status_code == 200 && mmh3(base64(body)) == 116323821'

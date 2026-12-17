@@ -1,0 +1,44 @@
+id: misconfig-rails-info-exposed
+
+info:
+  name: 'Rails development info pages exposed'
+  author: vigil
+  severity: medium
+  description: 'The Rails /rails/info/properties page is reachable, which happens when the application runs in development mode and discloses versions and paths.'
+  remediation: 'Run Rails with RAILS_ENV=production and ensure development routes are not deployed.'
+  reference:
+    - 'https://guides.rubyonrails.org/debugging_rails_applications.html'
+    - 'https://cwe.mitre.org/data/definitions/489.html'
+  classification:
+    cwe-id: CWE-489
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: misconfig,rails,debug,ruby
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/rails/info/properties'
+      - '{{BaseURL}}/rails/info/routes'
+    stop-at-first-match: true
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        name: rails-info
+        part: body
+        words:
+          - 'Rails version'
+          - 'Ruby version'
+          - 'Routes'
+        condition: or
+    extractors:
+      - type: regex
+        name: rails-version
+        part: body
+        group: 1
+        regex:
+          - 'Rails version[^0-9]*([0-9]+\.[0-9]+(\.[0-9]+)?)'

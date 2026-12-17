@@ -1,0 +1,28 @@
+id: tech-litespeed
+
+info:
+  name: 'LiteSpeed server detected'
+  author: vigil
+  severity: info
+  description: 'The Server header identifies LiteSpeed.'
+  remediation: 'No action required; consider hiding version details to reduce fingerprinting.'
+  reference:
+    - 'https://docs.litespeedtech.com/'
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: tech,litespeed,server
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    redirects: true
+    max-redirects: 3
+    matchers-condition: and
+    matchers:
+      - type: regex
+        name: server
+        part: header
+        regex:
+          - '(?im)^server:\s*LiteSpeed'

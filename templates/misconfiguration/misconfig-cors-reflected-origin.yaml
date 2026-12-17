@@ -1,0 +1,36 @@
+id: misconfig-cors-reflected-origin
+
+info:
+  name: 'CORS reflects arbitrary origin with credentials'
+  author: vigil
+  severity: medium
+  description: 'The server echoes an unknown Origin value in Access-Control-Allow-Origin and also allows credentials, which can let a foreign site read authenticated responses.'
+  remediation: 'Validate Origin against a fixed allow-list and never combine reflected origins with Allow-Credentials.'
+  reference:
+    - 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Access-Control-Allow-Credentials'
+    - 'https://cwe.mitre.org/data/definitions/942.html'
+  classification:
+    cwe-id: CWE-942
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: misconfig,cors,headers
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    headers:
+      Origin: 'https://vigil-probe.invalid'
+    matchers-condition: and
+    matchers:
+      - type: regex
+        name: acao-reflect
+        part: header
+        regex:
+          - '(?im)^access-control-allow-origin:\s*https://vigil-probe\.invalid\s*$'
+      - type: regex
+        name: acac-true
+        part: header
+        regex:
+          - '(?im)^access-control-allow-credentials:\s*true\s*$'

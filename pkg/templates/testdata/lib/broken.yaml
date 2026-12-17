@@ -1,0 +1,10 @@
+id: broken
+info:
+  name: Broken
+  author: vigil
+  severity: info
+http:
+  - path: ["{{BaseURL}}/"]
+    matchers:
+      - type: regex
+        regex: ["(unclosed"]

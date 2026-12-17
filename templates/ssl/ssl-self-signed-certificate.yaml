@@ -1,0 +1,24 @@
+id: ssl-self-signed-certificate
+
+info:
+  name: 'Self-signed TLS certificate'
+  author: vigil
+  severity: medium
+  description: 'The certificate is self-signed and not issued by a trusted certificate authority.'
+  remediation: 'Use a certificate issued by a trusted CA for any public-facing service.'
+  reference:
+    - 'https://www.rfc-editor.org/rfc/rfc5280'
+    - 'https://cwe.mitre.org/data/definitions/295.html'
+  classification:
+    cwe-id: CWE-295
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: ssl,tls,self-signed,certificate
+
+ssl:
+  - address: '{{Host}}:{{Port}}'
+    matchers:
+      - type: dsl
+        dsl:
+          - 'self_signed == true'

@@ -1,0 +1,39 @@
+id: exposed-apache-server-info
+
+info:
+  name: 'Exposed Apache server-info page'
+  author: vigil
+  severity: medium
+  description: 'The Apache mod_info page is reachable and reveals loaded modules and configuration directives.'
+  remediation: 'Restrict /server-info to trusted administrators or disable mod_info.'
+  reference:
+    - 'https://cwe.mitre.org/data/definitions/200.html'
+    - 'https://httpd.apache.org/docs/2.4/mod/mod_info.html'
+  classification:
+    cwe-id: CWE-200
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: exposure,apache,info,misconfig
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/server-info'
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        name: info-title
+        part: body
+        words:
+          - 'Apache Server Information'
+      - type: word
+        name: info-body
+        part: body
+        words:
+          - 'Server Settings'
+          - 'Module Name'
+        condition: or

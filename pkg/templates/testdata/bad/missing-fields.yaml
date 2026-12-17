@@ -1,0 +1,17 @@
+id: Bad ID!
+info:
+  severity: urgent
+http:
+  - path: ["{{BaseURL}}/"]
+    matchers:
+      - type: nope
+      - type: word
+      - type: status
+        status: [20]
+      - type: dsl
+        dsl: ["status_code ==  && 1"]
+      - type: regex
+        regex: ["(a"]
+      - type: binary
+        binary: ["xyz"]
+    matchers-condition: maybe

@@ -1,0 +1,7 @@
+# comment
+-r other.txt
+--index-url https://example.invalid/simple
+fake_requests==2.30.0  # pinned
+pyyamlx[extra]==5.3.1 ; python_version >= "3.8"
+unpinned>=1.0
+Flask-X==1.0rc1

@@ -1,0 +1,38 @@
+id: exposed-actuator-heapdump-head
+
+info:
+  name: 'Spring Boot Actuator heapdump endpoint reachable'
+  author: vigil
+  severity: high
+  description: 'A HEAD request to the Actuator heapdump endpoint succeeds with a binary content type, suggesting a JVM heap dump may be downloadable. Existence check only; the dump is never requested.'
+  remediation: 'Disable the heapdump endpoint or protect it with authentication and network restrictions.'
+  reference:
+    - 'https://cwe.mitre.org/data/definitions/200.html'
+    - 'https://docs.spring.io/spring-boot/reference/actuator/endpoints.html'
+  classification:
+    cwe-id: CWE-200
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: exposure,spring,actuator,heapdump
+
+http:
+  - method: HEAD
+    path:
+      - '{{BaseURL}}/actuator/heapdump'
+      - '{{BaseURL}}/heapdump'
+    stop-at-first-match: true
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        name: binary-type
+        part: header
+        words:
+          - 'application/octet-stream'
+          - 'application/gzip'
+          - 'application/x-hprof'
+        condition: or
+        case-insensitive: true

@@ -1,0 +1,14 @@
+id: wipe-test
+destructive: true
+info:
+  name: Destructive Example
+  author: vigil
+  severity: low
+  description: Marked destructive; must be skipped by default.
+  tags: example
+http:
+  - method: DELETE
+    path: ["{{BaseURL}}/x"]
+    matchers:
+      - type: status
+        status: [200]

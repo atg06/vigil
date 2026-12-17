@@ -1,0 +1,47 @@
+id: exposed-composer-json
+
+info:
+  name: 'Exposed composer.json'
+  author: vigil
+  severity: low
+  description: 'The PHP Composer manifest is downloadable and discloses framework and dependency names and versions that help attackers target known issues.'
+  remediation: 'Do not publish composer.json or vendor files in the document root.'
+  reference:
+    - 'https://cwe.mitre.org/data/definitions/538.html'
+    - 'https://getcomposer.org/doc/04-schema.md'
+  classification:
+    cwe-id: CWE-538
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: exposure,php,composer,dependencies
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/composer.json'
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: regex
+        name: require
+        part: body
+        regex:
+          - '\"require(-dev)?\"\s*:\s*\{'
+      - type: regex
+        name: pkg-name
+        part: body
+        regex:
+          - '\"name\"\s*:\s*\"[\w.-]+/[\w.-]+\"'
+      - type: word
+        name: not-html
+        part: body
+        words:
+          - '<html'
+          - '<!doctype html'
+          - '<body'
+        condition: or
+        negative: true
+        case-insensitive: true

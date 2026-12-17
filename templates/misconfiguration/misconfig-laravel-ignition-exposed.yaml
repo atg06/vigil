@@ -1,0 +1,32 @@
+id: misconfig-laravel-ignition-exposed
+
+info:
+  name: 'Laravel Ignition debug endpoint reachable'
+  author: vigil
+  severity: high
+  description: 'The Laravel Ignition health-check endpoint answers, showing the application runs with debug tooling enabled in a reachable environment.'
+  remediation: 'Set APP_DEBUG=false in production and remove the Ignition package from production dependencies.'
+  reference:
+    - 'https://laravel.com/docs/configuration#debug-mode'
+    - 'https://cwe.mitre.org/data/definitions/489.html'
+  classification:
+    cwe-id: CWE-489
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: misconfig,laravel,debug,php
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/_ignition/health-check'
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        name: ignition-json
+        part: body
+        words:
+          - 'can_execute_commands'

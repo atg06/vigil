@@ -1,0 +1,27 @@
+id: dns-missing-spf
+
+info:
+  name: 'No SPF record published'
+  author: vigil
+  severity: low
+  description: 'The domain has no TXT record beginning with v=spf1, so receiving servers cannot verify which hosts may send mail for it.'
+  remediation: 'Publish an SPF TXT record listing authorized senders and ending with ~all or -all.'
+  reference:
+    - 'https://www.rfc-editor.org/rfc/rfc7208'
+    - 'https://www.cloudflare.com/learning/dns/dns-records/dns-spf-record/'
+  metadata:
+    confidence: medium
+    detection-only: true
+  tags: dns,spf,email
+
+dns:
+  - name: '{{FQDN}}'
+    type: TXT
+    matchers:
+      - type: word
+        name: no-spf
+        part: answer
+        words:
+          - 'v=spf1'
+        negative: true
+        case-insensitive: true

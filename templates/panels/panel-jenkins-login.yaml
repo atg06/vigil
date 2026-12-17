@@ -1,0 +1,45 @@
+id: panel-jenkins-login
+
+info:
+  name: 'Jenkins login panel detected'
+  author: vigil
+  severity: info
+  description: 'A Jenkins login page or response header is reachable.'
+  remediation: 'Restrict the management interface to trusted networks or place it behind a VPN or authenticating reverse proxy.'
+  reference:
+    - 'https://www.jenkins.io/doc/book/security/'
+  classification:
+    cwe-id: CWE-200
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: panel,exposure,jenkins,ci
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/login'
+    redirects: true
+    max-redirects: 3
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        name: jenkins
+        part: body
+        words:
+          - 'Jenkins'
+      - type: regex
+        name: header
+        part: header
+        regex:
+          - '(?im)^x-jenkins:\s*\S+'
+    extractors:
+      - type: regex
+        name: version
+        part: header
+        group: 1
+        regex:
+          - '(?im)^x-jenkins:\s*([0-9][0-9.]*)'

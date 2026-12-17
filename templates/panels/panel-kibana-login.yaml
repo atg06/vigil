@@ -1,0 +1,45 @@
+id: panel-kibana-login
+
+info:
+  name: 'Kibana interface detected'
+  author: vigil
+  severity: info
+  description: 'A Kibana web interface is reachable.'
+  remediation: 'Restrict the management interface to trusted networks or place it behind a VPN or authenticating reverse proxy.'
+  reference:
+    - 'https://www.elastic.co/guide/en/kibana/current/security-best-practices.html'
+  classification:
+    cwe-id: CWE-200
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: panel,exposure,kibana,elastic
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/login'
+      - '{{BaseURL}}/app/kibana'
+    redirects: true
+    max-redirects: 3
+    stop-at-first-match: true
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        name: kibana
+        part: all
+        words:
+          - 'kbn-name'
+          - 'kbn-injected-metadata'
+          - 'kbnInjectedMetadata'
+        condition: or
+    extractors:
+      - type: regex
+        name: version
+        part: body
+        group: 1
+        regex:
+          - '\"version\"\s*:\s*\"([0-9]+\.[0-9]+\.[0-9]+)\"'

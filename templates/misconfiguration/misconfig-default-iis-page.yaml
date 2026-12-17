@@ -1,0 +1,32 @@
+id: misconfig-default-iis-page
+
+info:
+  name: 'Default IIS start page'
+  author: vigil
+  severity: info
+  description: 'The default Internet Information Services page is served, indicating an unconfigured site.'
+  remediation: 'Deploy the real site or remove the default website binding.'
+  reference:
+    - 'https://learn.microsoft.com/en-us/iis/get-started/'
+    - 'https://cwe.mitre.org/data/definitions/1188.html'
+  classification:
+    cwe-id: CWE-1188
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: misconfig,iis,default-page
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: regex
+        name: iis-default
+        part: body
+        regex:
+          - '(?i)(<title>IIS (Windows Server|\d+[^<]*)</title>|Internet Information Services</title>)'

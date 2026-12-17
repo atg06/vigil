@@ -1,0 +1,37 @@
+id: misconfig-default-nginx-page
+
+info:
+  name: 'Default nginx welcome page'
+  author: vigil
+  severity: info
+  description: 'The default nginx welcome page is served, indicating an unconfigured virtual host or a forgotten placeholder.'
+  remediation: 'Replace the default page with the real site or return a 444/404 for unknown hosts.'
+  reference:
+    - 'https://nginx.org/en/docs/beginners_guide.html'
+    - 'https://cwe.mitre.org/data/definitions/1188.html'
+  classification:
+    cwe-id: CWE-1188
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: misconfig,nginx,default-page
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        name: welcome
+        part: body
+        words:
+          - 'Welcome to nginx!'
+      - type: word
+        name: intro
+        part: body
+        words:
+          - 'If you see this page'

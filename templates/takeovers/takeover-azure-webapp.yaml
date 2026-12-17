@@ -1,0 +1,34 @@
+id: takeover-azure-webapp
+
+info:
+  name: 'Possible Azure Web App subdomain takeover'
+  author: vigil
+  severity: high
+  description: 'The page matches the unclaimed-resource fingerprint of Microsoft Azure App Service. If a DNS record still points at this service, the subdomain may be claimable by a third party. Verification required: confirm the DNS record and provider state manually.'
+  remediation: 'Remove the dangling DNS record or reclaim the resource at Microsoft Azure App Service.'
+  reference:
+    - 'https://learn.microsoft.com/en-us/azure/security/fundamentals/subdomain-takeover'
+    - 'https://developer.mozilla.org/en-US/docs/Web/Security/Subdomain_takeovers'
+  classification:
+    cwe-id: CWE-1219
+  metadata:
+    confidence: medium
+    detection-only: true
+  tags: takeover,subdomain,azure
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    redirects: true
+    max-redirects: 3
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 404
+      - type: regex
+        name: azure
+        part: body
+        regex:
+          - '(?i)(404 Web Site not found|Error 404 - Web app not found)'

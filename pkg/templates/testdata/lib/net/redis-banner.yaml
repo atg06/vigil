@@ -1,0 +1,15 @@
+id: redis-open
+info:
+  name: Open Redis
+  author: vigil
+  severity: critical
+  description: Redis answers without authentication.
+  tags: network,redis,intrusive
+network:
+  - host: ["{{Hostname}}"]
+    port: 6379
+    inputs:
+      - data: "PING\r\n"
+    matchers:
+      - type: word
+        words: ["+PONG"]

@@ -1,0 +1,4 @@
+{
+  "packages": [{"name": "acme/forms", "version": "v3.0.5"}, {"name": "acme/dev-only", "version": "dev-main"}],
+  "packages-dev": [{"name": "acme/testing", "version": "1.0.0"}]
+}

@@ -1,0 +1,34 @@
+id: misconfig-prometheus-metrics-exposed
+
+info:
+  name: 'Prometheus metrics endpoint exposed'
+  author: vigil
+  severity: medium
+  description: 'A Prometheus exposition endpoint is reachable and discloses internal metric names, labels, and runtime details.'
+  remediation: 'Restrict /metrics to the monitoring network or require authentication.'
+  reference:
+    - 'https://prometheus.io/docs/operating/security/'
+    - 'https://cwe.mitre.org/data/definitions/200.html'
+  classification:
+    cwe-id: CWE-200
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: misconfig,prometheus,metrics,monitoring
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/metrics'
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        name: exposition-format
+        part: body
+        words:
+          - '# HELP'
+          - '# TYPE'
+        condition: and

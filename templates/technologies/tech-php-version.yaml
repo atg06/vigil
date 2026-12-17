@@ -1,0 +1,35 @@
+id: tech-php-version
+
+info:
+  name: 'PHP version disclosed via X-Powered-By'
+  author: vigil
+  severity: info
+  description: 'The X-Powered-By header reveals PHP and its version.'
+  remediation: 'No action required; consider hiding version details to reduce fingerprinting.'
+  reference:
+    - 'https://www.php.net/manual/en/ini.core.php#ini.expose-php'
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: tech,php,language
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    redirects: true
+    max-redirects: 3
+    matchers-condition: and
+    matchers:
+      - type: regex
+        name: powered-by
+        part: header
+        regex:
+          - '(?im)^x-powered-by:\s*PHP/[0-9.]+'
+    extractors:
+      - type: regex
+        name: version
+        part: header
+        group: 1
+        regex:
+          - '(?im)^x-powered-by:\s*PHP/([0-9.]+)'

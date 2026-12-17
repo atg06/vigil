@@ -1,0 +1,41 @@
+id: misconfig-kibana-status-open
+
+info:
+  name: 'Kibana status API open without authentication'
+  author: vigil
+  severity: medium
+  description: 'The Kibana status API answers without credentials and reveals version and plugin state.'
+  remediation: 'Put Kibana behind authentication and a reverse proxy, and enable Elastic security.'
+  reference:
+    - 'https://www.elastic.co/guide/en/kibana/current/using-api.html'
+    - 'https://cwe.mitre.org/data/definitions/306.html'
+  classification:
+    cwe-id: CWE-306
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: misconfig,kibana,unauth
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/api/status'
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        name: status-json
+        part: body
+        words:
+          - '"overall"'
+          - '"number"'
+        condition: and
+    extractors:
+      - type: regex
+        name: kibana-version
+        part: body
+        group: 1
+        regex:
+          - '\"number\"\s*:\s*\"([^\"]+)\"'

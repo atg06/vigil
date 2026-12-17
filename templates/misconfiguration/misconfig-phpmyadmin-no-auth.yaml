@@ -1,0 +1,48 @@
+id: misconfig-phpmyadmin-no-auth
+
+info:
+  name: 'phpMyAdmin reachable without authentication'
+  author: vigil
+  severity: high
+  description: 'The phpMyAdmin main page renders server details without a login prompt, indicating authentication is disabled or auto-login is configured.'
+  remediation: 'Configure cookie authentication, remove auto-login settings, and restrict phpMyAdmin by network.'
+  reference:
+    - 'https://docs.phpmyadmin.net/en/latest/setup.html'
+    - 'https://cwe.mitre.org/data/definitions/306.html'
+  classification:
+    cwe-id: CWE-306
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: misconfig,phpmyadmin,unauth,database
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/phpmyadmin/'
+      - '{{BaseURL}}/pma/'
+      - '{{BaseURL}}/phpMyAdmin/'
+    stop-at-first-match: true
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        name: pma
+        part: body
+        words:
+          - 'phpMyAdmin'
+      - type: word
+        name: logged-in-ui
+        part: body
+        words:
+          - 'Server connection collation'
+          - 'Database server'
+        condition: or
+      - type: word
+        name: no-login-form
+        part: body
+        words:
+          - 'pma_username'
+        negative: true

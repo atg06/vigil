@@ -1,0 +1,31 @@
+id: takeover-fastly
+
+info:
+  name: 'Possible Fastly subdomain takeover'
+  author: vigil
+  severity: high
+  description: 'The page matches the unclaimed-resource fingerprint of Fastly. If a DNS record still points at this service, the subdomain may be claimable by a third party. Verification required: confirm the DNS record and provider state manually.'
+  remediation: 'Remove the dangling DNS record or reclaim the resource at Fastly.'
+  reference:
+    - 'https://docs.fastly.com/en/guides/working-with-domains'
+    - 'https://developer.mozilla.org/en-US/docs/Web/Security/Subdomain_takeovers'
+  classification:
+    cwe-id: CWE-1219
+  metadata:
+    confidence: medium
+    detection-only: true
+  tags: takeover,subdomain,fastly
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    redirects: true
+    max-redirects: 3
+    matchers-condition: and
+    matchers:
+      - type: word
+        name: fastly
+        part: body
+        words:
+          - 'Fastly error: unknown domain'

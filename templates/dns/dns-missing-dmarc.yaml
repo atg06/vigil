@@ -1,0 +1,27 @@
+id: dns-missing-dmarc
+
+info:
+  name: 'No DMARC record published'
+  author: vigil
+  severity: low
+  description: 'No TXT record with v=DMARC1 exists at _dmarc for this domain, leaving email spoofing policy undefined.'
+  remediation: 'Publish a DMARC record, start with p=none and reporting, then move to quarantine or reject.'
+  reference:
+    - 'https://www.rfc-editor.org/rfc/rfc7489'
+    - 'https://dmarc.org/overview/'
+  metadata:
+    confidence: medium
+    detection-only: true
+  tags: dns,dmarc,email
+
+dns:
+  - name: '_dmarc.{{FQDN}}'
+    type: TXT
+    matchers:
+      - type: word
+        name: no-dmarc
+        part: answer
+        words:
+          - 'v=dmarc1'
+        negative: true
+        case-insensitive: true

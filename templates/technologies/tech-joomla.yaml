@@ -1,0 +1,31 @@
+id: tech-joomla
+
+info:
+  name: 'Joomla detected'
+  author: vigil
+  severity: info
+  description: 'Joomla is identified through its generator meta tag.'
+  remediation: 'No action required; consider hiding version details to reduce fingerprinting.'
+  reference:
+    - 'https://docs.joomla.org/Security_Checklist'
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: tech,joomla,cms
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    redirects: true
+    max-redirects: 3
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: regex
+        name: meta
+        part: body
+        regex:
+          - '(?i)<meta name=\"generator\" content=\"Joomla!'

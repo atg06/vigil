@@ -1,0 +1,35 @@
+id: tech-aspnet-version
+
+info:
+  name: 'ASP.NET version disclosed'
+  author: vigil
+  severity: info
+  description: 'The X-AspNet-Version header reveals the ASP.NET runtime version.'
+  remediation: 'No action required; consider hiding version details to reduce fingerprinting.'
+  reference:
+    - 'https://learn.microsoft.com/en-us/aspnet/'
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: tech,aspnet,microsoft
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    redirects: true
+    max-redirects: 3
+    matchers-condition: and
+    matchers:
+      - type: regex
+        name: header
+        part: header
+        regex:
+          - '(?im)^x-aspnet-version:\s*[0-9.]+'
+    extractors:
+      - type: regex
+        name: version
+        part: header
+        group: 1
+        regex:
+          - '(?im)^x-aspnet-version:\s*([0-9.]+)'

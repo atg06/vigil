@@ -1,0 +1,45 @@
+id: panel-confluence-login
+
+info:
+  name: 'Confluence login page detected'
+  author: vigil
+  severity: info
+  description: 'An Atlassian Confluence login page is reachable.'
+  remediation: 'Restrict the management interface to trusted networks or place it behind a VPN or authenticating reverse proxy.'
+  reference:
+    - 'https://confluence.atlassian.com/doc/'
+  classification:
+    cwe-id: CWE-200
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: panel,exposure,confluence,atlassian
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/login.action'
+    redirects: true
+    max-redirects: 3
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        name: confluence
+        part: body
+        words:
+          - 'Confluence'
+      - type: word
+        name: meta
+        part: body
+        words:
+          - 'ajs-version-number'
+    extractors:
+      - type: regex
+        name: version
+        part: body
+        group: 1
+        regex:
+          - 'name=\"ajs-version-number\"\s+content=\"([^\"]+)\"'

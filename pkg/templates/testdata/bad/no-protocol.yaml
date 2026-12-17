@@ -1,0 +1,8 @@
+id: no-protocol
+info:
+  name: x
+  author: y
+  severity: info
+mystery: 1
+flow: |
+  http(1)

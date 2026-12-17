@@ -1,0 +1,33 @@
+id: tech-cloudflare
+
+info:
+  name: 'Cloudflare proxy detected'
+  author: vigil
+  severity: info
+  description: 'The response carries Cloudflare headers, indicating the site is fronted by Cloudflare.'
+  remediation: 'No action required; consider hiding version details to reduce fingerprinting.'
+  reference:
+    - 'https://developers.cloudflare.com/fundamentals/reference/http-request-headers/'
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: tech,cloudflare,cdn,waf
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    redirects: true
+    max-redirects: 3
+    matchers-condition: or
+    matchers:
+      - type: regex
+        name: server
+        part: header
+        regex:
+          - '(?im)^server:\s*cloudflare\s*$'
+      - type: regex
+        name: cf-ray
+        part: header
+        regex:
+          - '(?im)^cf-ray:\s*\S+'

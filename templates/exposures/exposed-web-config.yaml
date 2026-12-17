@@ -1,0 +1,42 @@
+id: exposed-web-config
+
+info:
+  name: 'Exposed IIS web.config'
+  author: vigil
+  severity: high
+  description: 'The ASP.NET/IIS web.config file is readable over HTTP and may contain connection strings, machine keys, and internal paths.'
+  remediation: 'Ensure the web server never serves configuration files and rotate any secrets stored in them.'
+  reference:
+    - 'https://cwe.mitre.org/data/definitions/15.html'
+    - 'https://learn.microsoft.com/en-us/iis/configuration/'
+  classification:
+    cwe-id: CWE-538
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: exposure,iis,aspnet,config
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/web.config'
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        name: config-root
+        part: body
+        words:
+          - '<configuration'
+      - type: word
+        name: not-html
+        part: body
+        words:
+          - '<html'
+          - '<!doctype html'
+          - '<body'
+        condition: or
+        negative: true
+        case-insensitive: true

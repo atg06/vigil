@@ -1,0 +1,40 @@
+id: panel-gitlab-login
+
+info:
+  name: 'GitLab sign-in page detected'
+  author: vigil
+  severity: info
+  description: 'A GitLab sign-in page is reachable.'
+  remediation: 'Restrict the management interface to trusted networks or place it behind a VPN or authenticating reverse proxy.'
+  reference:
+    - 'https://docs.gitlab.com/ee/security/'
+  classification:
+    cwe-id: CWE-200
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: panel,exposure,gitlab,vcs
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/users/sign_in'
+    redirects: true
+    max-redirects: 3
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        name: gitlab
+        part: body
+        words:
+          - 'GitLab'
+      - type: word
+        name: form
+        part: body
+        words:
+          - 'user[password]'
+          - 'new_user'
+        condition: or

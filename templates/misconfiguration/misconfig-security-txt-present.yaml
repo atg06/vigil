@@ -1,0 +1,46 @@
+id: misconfig-security-txt-present
+
+info:
+  name: 'security.txt published'
+  author: vigil
+  severity: info
+  description: 'The site publishes a security.txt file with a contact for vulnerability reports.'
+  remediation: 'No action needed; keep the Expires field current.'
+  reference:
+    - 'https://www.rfc-editor.org/rfc/rfc9116'
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: misconfig,security-txt,policy
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/.well-known/security.txt'
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: regex
+        name: contact
+        part: body
+        regex:
+          - '(?im)^\s*contact:\s*\S+'
+      - type: word
+        name: not-html
+        part: body
+        words:
+          - '<html'
+          - '<!doctype html'
+          - '<body'
+        condition: or
+        negative: true
+        case-insensitive: true
+    extractors:
+      - type: regex
+        name: contact
+        part: body
+        group: 1
+        regex:
+          - '(?im)^\s*contact:\s*(\S+)'

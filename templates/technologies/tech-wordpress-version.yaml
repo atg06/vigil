@@ -1,0 +1,38 @@
+id: tech-wordpress-version
+
+info:
+  name: 'WordPress version via generator meta tag'
+  author: vigil
+  severity: info
+  description: 'The page advertises WordPress and its version in the generator meta tag.'
+  remediation: 'No action required; consider hiding version details to reduce fingerprinting.'
+  reference:
+    - 'https://developer.wordpress.org/advanced-administration/security/hardening/'
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: tech,wordpress,cms
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    redirects: true
+    max-redirects: 3
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: regex
+        name: generator
+        part: body
+        regex:
+          - '(?i)<meta name=\"generator\" content=\"WordPress [0-9.]+\"'
+    extractors:
+      - type: regex
+        name: version
+        part: body
+        group: 1
+        regex:
+          - '(?i)<meta name=\"generator\" content=\"WordPress ([0-9.]+)\"'

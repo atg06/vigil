@@ -1,0 +1,35 @@
+id: tech-nextjs
+
+info:
+  name: 'Next.js detected'
+  author: vigil
+  severity: info
+  description: 'Next.js is identified by its X-Powered-By header or static asset paths.'
+  remediation: 'No action required; consider hiding version details to reduce fingerprinting.'
+  reference:
+    - 'https://nextjs.org/docs'
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: tech,nextjs,javascript
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    redirects: true
+    max-redirects: 3
+    matchers-condition: or
+    matchers:
+      - type: word
+        name: header
+        part: header
+        words:
+          - 'Next.js'
+      - type: word
+        name: assets
+        part: body
+        words:
+          - '/_next/static/'
+          - '__NEXT_DATA__'
+        condition: or

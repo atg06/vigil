@@ -1,0 +1,39 @@
+id: exposed-graphql-get-query
+
+info:
+  name: 'GraphQL endpoint answers unauthenticated GET queries'
+  author: vigil
+  severity: info
+  description: 'A GraphQL endpoint returns a __typename result to a plain GET request, showing it is reachable without authentication and accepts queries over GET.'
+  remediation: 'Disable GET queries where not needed, require authentication, and consider disabling introspection in production.'
+  reference:
+    - 'https://cwe.mitre.org/data/definitions/200.html'
+    - 'https://graphql.org/learn/serving-over-http/'
+  classification:
+    cwe-id: CWE-200
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: exposure,graphql,api
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/graphql?query=%7B__typename%7D'
+      - '{{BaseURL}}/api/graphql?query=%7B__typename%7D'
+    stop-at-first-match: true
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        name: data
+        part: body
+        words:
+          - '"data"'
+      - type: word
+        name: typename
+        part: body
+        words:
+          - '"__typename"'

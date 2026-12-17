@@ -1,0 +1,41 @@
+id: header-missing-hsts
+
+info:
+  name: 'Missing Strict-Transport-Security header'
+  author: vigil
+  severity: low
+  description: 'The response does not include a Strict-Transport-Security header, so browsers are not instructed to always use HTTPS. Relevant for HTTPS targets.'
+  remediation: 'Add Strict-Transport-Security with a long max-age (and includeSubDomains where appropriate) on HTTPS responses.'
+  reference:
+    - 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security'
+    - 'https://cwe.mitre.org/data/definitions/319.html'
+  classification:
+    cwe-id: CWE-319
+  metadata:
+    confidence: medium
+    detection-only: true
+  tags: headers,misconfig,hsts,https
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    redirects: true
+    max-redirects: 3
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+          - 301
+          - 302
+          - 303
+          - 307
+          - 308
+      - type: word
+        name: no-hsts
+        part: header
+        words:
+          - 'strict-transport-security'
+        negative: true
+        case-insensitive: true

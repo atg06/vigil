@@ -1,0 +1,30 @@
+id: network-redis-unauthenticated
+
+info:
+  name: 'Redis accepts commands without authentication'
+  author: vigil
+  severity: high
+  description: 'A Redis server answers PING with +PONG without credentials, so any client may read and modify data. Only PING is sent.'
+  remediation: 'Enable requirepass or ACLs, bind to internal interfaces, and firewall port 6379.'
+  reference:
+    - 'https://redis.io/docs/latest/operate/oss_and_stack/management/security/'
+    - 'https://cwe.mitre.org/data/definitions/306.html'
+  classification:
+    cwe-id: CWE-306
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: network,redis,unauth,database
+
+tcp:
+  - host:
+      - '{{Hostname}}:6379'
+    inputs:
+      - data: "PING\r\n"
+    read-size: 2048
+    matchers:
+      - type: word
+        name: pong
+        part: body
+        words:
+          - '+PONG'

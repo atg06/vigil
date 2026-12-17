@@ -1,0 +1,24 @@
+id: ssl-expired-certificate
+
+info:
+  name: 'Expired TLS certificate'
+  author: vigil
+  severity: high
+  description: 'The server presents a certificate whose validity period has ended, causing browser warnings and breaking trust.'
+  remediation: 'Renew the certificate and automate renewal (for example with ACME).'
+  reference:
+    - 'https://www.rfc-editor.org/rfc/rfc5280#section-4.1.2.5'
+    - 'https://cwe.mitre.org/data/definitions/298.html'
+  classification:
+    cwe-id: CWE-298
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: ssl,tls,expired,certificate
+
+ssl:
+  - address: '{{Host}}:{{Port}}'
+    matchers:
+      - type: dsl
+        dsl:
+          - 'expired == true'

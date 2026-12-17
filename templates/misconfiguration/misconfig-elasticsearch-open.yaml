@@ -1,0 +1,41 @@
+id: misconfig-elasticsearch-open
+
+info:
+  name: 'Elasticsearch root endpoint open without authentication'
+  author: vigil
+  severity: high
+  description: 'The Elasticsearch root document is served without credentials, showing the cluster is reachable and security is likely disabled.'
+  remediation: 'Enable Elasticsearch security features, require authentication, and restrict network access.'
+  reference:
+    - 'https://www.elastic.co/guide/en/elasticsearch/reference/current/security-minimal-setup.html'
+    - 'https://cwe.mitre.org/data/definitions/306.html'
+  classification:
+    cwe-id: CWE-306
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: misconfig,elasticsearch,unauth
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        name: es-json
+        part: body
+        words:
+          - 'cluster_name'
+          - 'lucene_version'
+        condition: and
+    extractors:
+      - type: regex
+        name: es-version
+        part: body
+        group: 1
+        regex:
+          - '\"number\"\s*:\s*\"([^\"]+)\"'

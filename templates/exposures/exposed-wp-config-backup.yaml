@@ -1,0 +1,49 @@
+id: exposed-wp-config-backup
+
+info:
+  name: 'Exposed WordPress wp-config backup'
+  author: vigil
+  severity: critical
+  description: 'A backup copy of wp-config.php is served as plain text and exposes database credentials and authentication salts.'
+  remediation: 'Delete editor and backup copies of configuration files and rotate the database password and salts.'
+  reference:
+    - 'https://cwe.mitre.org/data/definitions/530.html'
+    - 'https://developer.wordpress.org/advanced-administration/wordpress/wp-config/'
+  classification:
+    cwe-id: CWE-530
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: exposure,wordpress,backup,config
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/wp-config.php.bak'
+      - '{{BaseURL}}/wp-config.php~'
+      - '{{BaseURL}}/wp-config.php.old'
+      - '{{BaseURL}}/wp-config.php.save'
+      - '{{BaseURL}}/wp-config.txt'
+    stop-at-first-match: true
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        name: db-constants
+        part: body
+        words:
+          - 'DB_NAME'
+          - 'DB_PASSWORD'
+        condition: and
+      - type: word
+        name: not-html
+        part: body
+        words:
+          - '<html'
+          - '<!doctype html'
+          - '<body'
+        condition: or
+        negative: true
+        case-insensitive: true

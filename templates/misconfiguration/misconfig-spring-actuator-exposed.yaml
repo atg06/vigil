@@ -1,0 +1,46 @@
+id: misconfig-spring-actuator-exposed
+
+info:
+  name: 'Spring Boot Actuator index exposed'
+  author: vigil
+  severity: medium
+  description: 'The Actuator discovery document is served without authentication and lists available management endpoints.'
+  remediation: 'Expose only required endpoints, bind management to an internal port, and require authentication.'
+  reference:
+    - 'https://docs.spring.io/spring-boot/reference/actuator/endpoints.html'
+    - 'https://cwe.mitre.org/data/definitions/200.html'
+  classification:
+    cwe-id: CWE-200
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: misconfig,spring,actuator,java
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/actuator'
+      - '{{BaseURL}}/actuator/'
+    stop-at-first-match: true
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        name: links
+        part: body
+        words:
+          - '"_links"'
+      - type: word
+        name: actuator-path
+        part: body
+        words:
+          - '/actuator/'
+    extractors:
+      - type: regex
+        name: sensitive-endpoints
+        part: body
+        group: 1
+        regex:
+          - '/actuator/(env|heapdump|beans|mappings|configprops|loggers|threaddump)\"'

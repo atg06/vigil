@@ -1,0 +1,36 @@
+id: header-missing-x-frame-options
+
+info:
+  name: 'Missing X-Frame-Options header'
+  author: vigil
+  severity: low
+  description: 'The response lacks X-Frame-Options, so older browsers may allow the page to be framed by other sites.'
+  remediation: 'Send X-Frame-Options: DENY or SAMEORIGIN, or use the CSP frame-ancestors directive.'
+  reference:
+    - 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Frame-Options'
+    - 'https://cwe.mitre.org/data/definitions/1021.html'
+  classification:
+    cwe-id: CWE-1021
+  metadata:
+    confidence: medium
+    detection-only: true
+  tags: headers,misconfig,x-frame-options,clickjacking
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    redirects: true
+    max-redirects: 3
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        name: no-xfo
+        part: header
+        words:
+          - 'x-frame-options'
+        negative: true
+        case-insensitive: true

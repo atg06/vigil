@@ -1,0 +1,40 @@
+id: tech-drupal
+
+info:
+  name: 'Drupal detected'
+  author: vigil
+  severity: info
+  description: 'Drupal is identified through the X-Generator header or generator meta tag.'
+  remediation: 'No action required; consider hiding version details to reduce fingerprinting.'
+  reference:
+    - 'https://www.drupal.org/docs/security-in-drupal'
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: tech,drupal,cms
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    redirects: true
+    max-redirects: 3
+    matchers-condition: or
+    matchers:
+      - type: regex
+        name: header
+        part: header
+        regex:
+          - '(?im)^x-generator:\s*Drupal'
+      - type: regex
+        name: meta
+        part: body
+        regex:
+          - '(?i)<meta name=\"generator\" content=\"Drupal'
+    extractors:
+      - type: regex
+        name: major-version
+        part: all
+        group: 1
+        regex:
+          - '(?i)Drupal ([0-9]+)'

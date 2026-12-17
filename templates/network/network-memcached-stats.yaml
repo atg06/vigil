@@ -1,0 +1,39 @@
+id: network-memcached-stats
+
+info:
+  name: 'Memcached reachable and answering stats'
+  author: vigil
+  severity: medium
+  description: 'A memcached instance answers the read-only stats command without authentication, exposing its cache and enabling reflection abuse.'
+  remediation: 'Bind memcached to localhost or an internal interface, disable UDP, and firewall port 11211.'
+  reference:
+    - 'https://github.com/memcached/memcached/wiki/SASLHowto'
+    - 'https://cwe.mitre.org/data/definitions/306.html'
+  classification:
+    cwe-id: CWE-306
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: network,memcached,unauth,cache
+
+tcp:
+  - host:
+      - '{{Hostname}}:11211'
+    inputs:
+      - data: "stats\r\n"
+    read-size: 2048
+    matchers:
+      - type: word
+        name: stats
+        part: body
+        words:
+          - 'STAT pid'
+          - 'STAT uptime'
+        condition: and
+    extractors:
+      - type: regex
+        name: version
+        part: body
+        group: 1
+        regex:
+          - 'STAT version ([0-9.]+)'

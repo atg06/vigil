@@ -1,0 +1,31 @@
+id: dns-ns-records
+
+info:
+  name: 'Name servers enumerated'
+  author: vigil
+  severity: info
+  description: 'The domain publishes NS records; the list helps identify the DNS provider.'
+  remediation: 'No action required.'
+  reference:
+    - 'https://www.rfc-editor.org/rfc/rfc1034'
+  metadata:
+    confidence: medium
+    detection-only: true
+  tags: dns,ns,recon
+
+dns:
+  - name: '{{FQDN}}'
+    type: NS
+    matchers:
+      - type: regex
+        name: ns
+        part: answer
+        regex:
+          - '(?i)\bNS\b'
+    extractors:
+      - type: regex
+        name: nameserver
+        part: answer
+        group: 1
+        regex:
+          - '(?i)\bNS\s+(\S+)'

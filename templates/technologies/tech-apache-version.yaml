@@ -1,0 +1,35 @@
+id: tech-apache-version
+
+info:
+  name: 'Apache HTTP Server version disclosed'
+  author: vigil
+  severity: info
+  description: 'The Server header reveals Apache and its version.'
+  remediation: 'No action required; consider hiding version details to reduce fingerprinting.'
+  reference:
+    - 'https://httpd.apache.org/docs/2.4/mod/core.html#servertokens'
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: tech,apache,server
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    redirects: true
+    max-redirects: 3
+    matchers-condition: and
+    matchers:
+      - type: regex
+        name: server
+        part: header
+        regex:
+          - '(?im)^server:\s*Apache/[0-9.]+'
+    extractors:
+      - type: regex
+        name: version
+        part: header
+        group: 1
+        regex:
+          - '(?im)^server:\s*Apache/([0-9.]+)'

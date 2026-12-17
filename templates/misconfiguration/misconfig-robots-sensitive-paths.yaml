@@ -1,0 +1,39 @@
+id: misconfig-robots-sensitive-paths
+
+info:
+  name: 'robots.txt lists potentially sensitive paths'
+  author: vigil
+  severity: info
+  description: 'robots.txt disallows paths whose names suggest administration, backups, or internal areas. This is a hint for manual review, not a vulnerability.'
+  remediation: 'Do not rely on robots.txt to hide content; protect sensitive paths with authentication.'
+  reference:
+    - 'https://developer.mozilla.org/en-US/docs/Glossary/Robots.txt'
+    - 'https://cwe.mitre.org/data/definitions/200.html'
+  classification:
+    cwe-id: CWE-200
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: misconfig,robots,recon
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/robots.txt'
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: regex
+        name: sensitive-disallow
+        part: body
+        regex:
+          - '(?im)^\s*disallow:\s*/\S*(admin|backup|private|internal|config|secret|staging|login|dev|test|old|db)\S*'
+    extractors:
+      - type: regex
+        name: disallowed-paths
+        part: body
+        group: 1
+        regex:
+          - '(?im)^\s*disallow:\s*(/\S*(admin|backup|private|internal|config|secret|staging|login|dev|test|old|db)\S*)'

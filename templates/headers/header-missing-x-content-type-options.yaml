@@ -1,0 +1,35 @@
+id: header-missing-x-content-type-options
+
+info:
+  name: 'Missing X-Content-Type-Options header'
+  author: vigil
+  severity: info
+  description: 'The response lacks X-Content-Type-Options: nosniff, allowing MIME type sniffing in some browsers.'
+  remediation: 'Send X-Content-Type-Options: nosniff on all responses.'
+  reference:
+    - 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Content-Type-Options'
+    - 'https://cwe.mitre.org/data/definitions/693.html'
+  classification:
+    cwe-id: CWE-693
+  metadata:
+    confidence: medium
+    detection-only: true
+  tags: headers,misconfig,mime-sniffing
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    redirects: true
+    max-redirects: 3
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: regex
+        name: no-nosniff
+        part: header
+        regex:
+          - '(?im)^x-content-type-options:\s*nosniff'
+        negative: true

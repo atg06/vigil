@@ -1,0 +1,21 @@
+id: ssl-wildcard-certificate
+
+info:
+  name: 'Wildcard TLS certificate in use'
+  author: vigil
+  severity: info
+  description: 'The certificate common name is a wildcard, which is informational context for asset discovery.'
+  remediation: 'No action required; protect wildcard private keys carefully.'
+  reference:
+    - 'https://www.rfc-editor.org/rfc/rfc6125#section-6.4.3'
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: ssl,tls,wildcard,certificate
+
+ssl:
+  - address: '{{Host}}:{{Port}}'
+    matchers:
+      - type: dsl
+        dsl:
+          - 'contains(subject_cn, ''*.'')'

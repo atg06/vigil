@@ -1,0 +1,28 @@
+id: tech-express
+
+info:
+  name: 'Express.js detected'
+  author: vigil
+  severity: info
+  description: 'The X-Powered-By header identifies the Express framework.'
+  remediation: 'No action required; consider hiding version details to reduce fingerprinting.'
+  reference:
+    - 'https://expressjs.com/en/advanced/best-practice-security.html'
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: tech,express,nodejs
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    redirects: true
+    max-redirects: 3
+    matchers-condition: and
+    matchers:
+      - type: regex
+        name: header
+        part: header
+        regex:
+          - '(?im)^x-powered-by:\s*Express\s*$'

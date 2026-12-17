@@ -1,0 +1,54 @@
+id: exposed-package-json
+
+info:
+  name: 'Exposed package.json'
+  author: vigil
+  severity: low
+  description: 'The Node.js package manifest is downloadable and discloses dependency names, versions, and build scripts.'
+  remediation: 'Serve only built static assets and keep package manifests outside the web root.'
+  reference:
+    - 'https://cwe.mitre.org/data/definitions/538.html'
+    - 'https://docs.npmjs.com/cli/configuring-npm/package-json'
+  classification:
+    cwe-id: CWE-538
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: exposure,nodejs,npm,dependencies
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/package.json'
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: regex
+        name: deps
+        part: body
+        regex:
+          - '\"(dependencies|devDependencies|scripts)\"\s*:\s*\{'
+      - type: word
+        name: has-name
+        part: body
+        words:
+          - '"name"'
+      - type: word
+        name: not-html
+        part: body
+        words:
+          - '<html'
+          - '<!doctype html'
+          - '<body'
+        condition: or
+        negative: true
+        case-insensitive: true
+    extractors:
+      - type: regex
+        name: package-name
+        part: body
+        group: 1
+        regex:
+          - '\"name\"\s*:\s*\"([^\"]+)\"'

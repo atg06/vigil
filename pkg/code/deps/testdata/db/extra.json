@@ -1,0 +1,2 @@
+{"id": "GO-FAKE-0004", "summary": "single record file", "affected": [{"package": {"ecosystem": "Go", "name": "github.com/example/pseudo"},
+  "ranges": [{"type": "SEMVER", "events": [{"introduced": "0.0.0-20190101000000-000000000000"}, {"fixed": "0.0.0-20210101000000-000000000000"}]}]}]}

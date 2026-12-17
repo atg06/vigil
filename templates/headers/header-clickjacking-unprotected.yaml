@@ -1,0 +1,43 @@
+id: header-clickjacking-unprotected
+
+info:
+  name: 'Page can be framed (no X-Frame-Options and no frame-ancestors)'
+  author: vigil
+  severity: medium
+  description: 'Neither X-Frame-Options nor a CSP frame-ancestors directive is present, so the page may be embedded in a hostile frame for clickjacking.'
+  remediation: 'Add X-Frame-Options or a CSP frame-ancestors directive restricting who can embed the page.'
+  reference:
+    - 'https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Frame-Options'
+    - 'https://owasp.org/www-community/attacks/Clickjacking'
+    - 'https://cwe.mitre.org/data/definitions/1021.html'
+  classification:
+    cwe-id: CWE-1021
+  metadata:
+    confidence: medium
+    detection-only: true
+  tags: headers,misconfig,clickjacking,framing
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    redirects: true
+    max-redirects: 3
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        name: no-xfo
+        part: header
+        words:
+          - 'x-frame-options'
+        negative: true
+        case-insensitive: true
+      - type: regex
+        name: no-frame-ancestors
+        part: header
+        regex:
+          - '(?i)content-security-policy:[^\r\n]*frame-ancestors'
+        negative: true

@@ -1,0 +1,35 @@
+id: tech-iis
+
+info:
+  name: 'Microsoft IIS version disclosed'
+  author: vigil
+  severity: info
+  description: 'The Server header reveals Microsoft IIS and its version.'
+  remediation: 'No action required; consider hiding version details to reduce fingerprinting.'
+  reference:
+    - 'https://learn.microsoft.com/en-us/iis/'
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: tech,iis,microsoft,server
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    redirects: true
+    max-redirects: 3
+    matchers-condition: and
+    matchers:
+      - type: regex
+        name: server
+        part: header
+        regex:
+          - '(?im)^server:\s*Microsoft-IIS/[0-9.]+'
+    extractors:
+      - type: regex
+        name: version
+        part: header
+        group: 1
+        regex:
+          - '(?im)^server:\s*Microsoft-IIS/([0-9.]+)'

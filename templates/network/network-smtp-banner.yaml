@@ -1,0 +1,35 @@
+id: network-smtp-banner
+
+info:
+  name: 'SMTP service banner detected'
+  author: vigil
+  severity: info
+  description: 'An SMTP server announces itself on connect. Only the greeting is read; no commands are sent.'
+  remediation: 'Ensure the banner does not reveal unnecessary version details and that relaying is restricted.'
+  reference:
+    - 'https://www.rfc-editor.org/rfc/rfc5321'
+    - 'https://cwe.mitre.org/data/definitions/200.html'
+  classification:
+    cwe-id: CWE-200
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: network,smtp,banner
+
+tcp:
+  - host:
+      - '{{Hostname}}:25'
+    read-size: 512
+    matchers:
+      - type: regex
+        name: smtp-banner
+        part: body
+        regex:
+          - '^220[ -][^\r\n]*(SMTP|ESMTP)[^\r\n]*'
+    extractors:
+      - type: regex
+        name: banner
+        part: body
+        group: 1
+        regex:
+          - '^220[ -]([^\r\n]+)'

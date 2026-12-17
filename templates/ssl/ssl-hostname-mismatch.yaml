@@ -1,0 +1,24 @@
+id: ssl-hostname-mismatch
+
+info:
+  name: 'TLS certificate does not match hostname'
+  author: vigil
+  severity: medium
+  description: 'The certificate subject or alternative names do not cover the requested host name.'
+  remediation: 'Issue a certificate that includes every host name served on this endpoint.'
+  reference:
+    - 'https://www.rfc-editor.org/rfc/rfc6125'
+    - 'https://cwe.mitre.org/data/definitions/297.html'
+  classification:
+    cwe-id: CWE-297
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: ssl,tls,mismatch,certificate
+
+ssl:
+  - address: '{{Host}}:{{Port}}'
+    matchers:
+      - type: dsl
+        dsl:
+          - 'mismatched == true'

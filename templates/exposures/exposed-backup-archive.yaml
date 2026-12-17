@@ -1,0 +1,48 @@
+id: exposed-backup-archive
+
+info:
+  name: 'Possible exposed backup archive'
+  author: vigil
+  severity: medium
+  description: 'A common backup file name answers a HEAD request with an archive content type and a non-trivial size, suggesting a downloadable backup of the site or database. Verification required.'
+  remediation: 'Remove backup archives from publicly reachable directories and store them in private storage.'
+  reference:
+    - 'https://cwe.mitre.org/data/definitions/530.html'
+    - 'https://owasp.org/www-project-web-security-testing-guide/stable/02-Configuration_and_Deployment_Management_Testing/04-Review_Old_Backup_and_Unreferenced_Files_for_Sensitive_Information'
+  classification:
+    cwe-id: CWE-530
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: exposure,backup,archive
+
+http:
+  - method: HEAD
+    path:
+      - '{{BaseURL}}/backup.zip'
+      - '{{BaseURL}}/backup.tar.gz'
+      - '{{BaseURL}}/www.zip'
+      - '{{BaseURL}}/site.zip'
+      - '{{BaseURL}}/db.sql.gz'
+      - '{{BaseURL}}/backup.sql'
+    stop-at-first-match: true
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: regex
+        name: archive-type
+        part: header
+        regex:
+          - '(?i)content-type:\s*application/(zip|x-zip-compressed|x-gzip|gzip|x-tar|x-compressed|octet-stream)'
+      - type: word
+        name: not-html
+        part: header
+        words:
+          - 'text/html'
+        negative: true
+        case-insensitive: true
+      - type: dsl
+        dsl:
+          - 'content_length > 1024'

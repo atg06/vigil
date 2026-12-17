@@ -1,0 +1,39 @@
+id: misconfig-jenkins-script-console
+
+info:
+  name: 'Jenkins script console reachable'
+  author: vigil
+  severity: critical
+  description: 'The Jenkins Script Console page answers with HTTP 200, which means anonymous or low-privileged users can reach a feature that executes server-side code. Only the page status is checked; nothing is submitted.'
+  remediation: 'Require authentication and authorization on Jenkins and restrict the script console to administrators.'
+  reference:
+    - 'https://www.jenkins.io/doc/book/security/'
+    - 'https://cwe.mitre.org/data/definitions/284.html'
+  classification:
+    cwe-id: CWE-284
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: misconfig,jenkins,unauth,ci
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/script'
+      - '{{BaseURL}}/jenkins/script'
+    stop-at-first-match: true
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        name: console-title
+        part: body
+        words:
+          - 'Script Console'
+      - type: word
+        name: jenkins
+        part: body
+        words:
+          - 'Jenkins'

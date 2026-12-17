@@ -1,0 +1,34 @@
+id: takeover-github-pages
+
+info:
+  name: 'Possible GitHub Pages subdomain takeover'
+  author: vigil
+  severity: high
+  description: 'The page matches the unclaimed-resource fingerprint of GitHub Pages. If a DNS record still points at this service, the subdomain may be claimable by a third party. Verification required: confirm the DNS record and provider state manually.'
+  remediation: 'Remove the dangling DNS record or reclaim the resource at GitHub Pages.'
+  reference:
+    - 'https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/about-custom-domains-and-github-pages'
+    - 'https://developer.mozilla.org/en-US/docs/Web/Security/Subdomain_takeovers'
+  classification:
+    cwe-id: CWE-1219
+  metadata:
+    confidence: medium
+    detection-only: true
+  tags: takeover,subdomain,github
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/'
+    redirects: true
+    max-redirects: 3
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 404
+      - type: word
+        name: ghpages
+        part: body
+        words:
+          - 'There isn''t a GitHub Pages site here'

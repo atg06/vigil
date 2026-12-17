@@ -1,0 +1,49 @@
+id: exposed-sftp-config
+
+info:
+  name: 'Exposed sftp-config.json'
+  author: vigil
+  severity: high
+  description: 'An editor SFTP configuration file is downloadable and contains the remote host, user name, and sometimes the password or key path.'
+  remediation: 'Remove the file from the web root, deny access to it at the web server level, and rotate any credentials it contained.'
+  reference:
+    - 'https://cwe.mitre.org/data/definitions/538.html'
+    - 'https://packagecontrol.io/packages/SFTP'
+  classification:
+    cwe-id: CWE-538
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: exposure,sftp,config,credentials
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/sftp-config.json'
+      - '{{BaseURL}}/.vscode/sftp.json'
+    stop-at-first-match: true
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: regex
+        name: host
+        part: body
+        regex:
+          - '\"(host|hostname)\"\s*:\s*\"'
+      - type: regex
+        name: sftp-keys
+        part: body
+        regex:
+          - '\"(user|username|remote_path|protocol)\"\s*:'
+      - type: word
+        name: not-html
+        part: body
+        words:
+          - '<html'
+          - '<!doctype html'
+          - '<body'
+        condition: or
+        negative: true
+        case-insensitive: true

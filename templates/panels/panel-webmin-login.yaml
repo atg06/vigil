@@ -1,0 +1,47 @@
+id: panel-webmin-login
+
+info:
+  name: 'Webmin login page detected'
+  author: vigil
+  severity: info
+  description: 'A Webmin administration login is reachable.'
+  remediation: 'Restrict the management interface to trusted networks or place it behind a VPN or authenticating reverse proxy.'
+  reference:
+    - 'https://webmin.com/docs/'
+  classification:
+    cwe-id: CWE-200
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: panel,exposure,webmin,admin
+
+http:
+  - method: GET
+    path:
+      - '{{BaseURL}}/session_login.cgi'
+      - '{{BaseURL}}/'
+    redirects: true
+    max-redirects: 3
+    stop-at-first-match: true
+    matchers-condition: and
+    matchers:
+      - type: status
+        status:
+          - 200
+      - type: word
+        name: webmin
+        part: body
+        words:
+          - 'Webmin'
+      - type: word
+        name: form
+        part: body
+        words:
+          - 'name="pass"'
+    extractors:
+      - type: regex
+        name: version
+        part: body
+        group: 1
+        regex:
+          - 'Webmin\s+([0-9]+\.[0-9]+)'

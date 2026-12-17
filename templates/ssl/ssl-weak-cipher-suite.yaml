@@ -1,0 +1,24 @@
+id: ssl-weak-cipher-suite
+
+info:
+  name: 'Weak TLS cipher suite negotiated'
+  author: vigil
+  severity: medium
+  description: 'The negotiated cipher suite uses a weak primitive such as RC4, 3DES, DES, export-grade, or NULL encryption.'
+  remediation: 'Restrict cipher suites to modern AEAD ciphers (AES-GCM, ChaCha20-Poly1305).'
+  reference:
+    - 'https://owasp.org/www-project-cheat-sheets/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html'
+    - 'https://cwe.mitre.org/data/definitions/327.html'
+  classification:
+    cwe-id: CWE-327
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: ssl,tls,cipher,weak
+
+ssl:
+  - address: '{{Host}}:{{Port}}'
+    matchers:
+      - type: dsl
+        dsl:
+          - 'contains_any(to_lower(cipher), ''rc4'', ''3des'', ''des_cbc'', ''des-cbc'', ''null'', ''export'')'

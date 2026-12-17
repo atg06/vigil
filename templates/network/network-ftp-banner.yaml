@@ -1,0 +1,35 @@
+id: network-ftp-banner
+
+info:
+  name: 'FTP service banner detected'
+  author: vigil
+  severity: info
+  description: 'An FTP server announces itself on connect. Only the banner is read; no login (including anonymous) is attempted.'
+  remediation: 'Prefer SFTP/FTPS, and disable anonymous access if not required.'
+  reference:
+    - 'https://www.rfc-editor.org/rfc/rfc959'
+    - 'https://cwe.mitre.org/data/definitions/200.html'
+  classification:
+    cwe-id: CWE-200
+  metadata:
+    confidence: high
+    detection-only: true
+  tags: network,ftp,banner
+
+tcp:
+  - host:
+      - '{{Hostname}}:21'
+    read-size: 512
+    matchers:
+      - type: regex
+        name: ftp-banner
+        part: body
+        regex:
+          - '^220[ -][^\r\n]*'
+    extractors:
+      - type: regex
+        name: banner
+        part: body
+        group: 1
+        regex:
+          - '^220[ -]([^\r\n]+)'
